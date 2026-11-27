@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d7a69">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Kantor Aman</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Konsep: ruang kendali CEO. Header + tab, dashboard ringkas, profil karyawan, denah 3D, papan tugas. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --surface2:#e8eeec; --fg:#13211f; --muted:#566865;
+  --line:#d2dcd9; --accent:#0d7a69; --accent-fg:#ffffff; --warn:#a85a05; --warn-bg:#fcefd9;
+  --st-work:#15803d; --st-wait:#c2700a; --st-idle:#7d8f8b;
+  --font-head:'Space Grotesk',system-ui,sans-serif; --font-body:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1413; --surface:#132120; --surface2:#1a2c2a; --fg:#e5eeec; --muted:#93a8a4;
+    --line:#26403d; --accent:#38c4aa; --accent-fg:#052019; --warn:#f2b660; --warn-bg:#33270f;
+    --st-work:#4ade80; --st-wait:#f5a623; --st-idle:#8da09c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1413; --surface:#132120; --surface2:#1a2c2a; --fg:#e5eeec; --muted:#93a8a4;
+  --line:#26403d; --accent:#38c4aa; --accent-fg:#052019; --warn:#f2b660; --warn-bg:#33270f;
+  --st-work:#4ade80; --st-wait:#f5a623; --st-idle:#8da09c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.5}
+h1,h2,h3{font-family:var(--font-head);margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:26px;letter-spacing:-.01em}
+.brand p{color:var(--muted);margin-top:2px}
+.ceo-chip{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px}
+.ceo-chip div{display:flex;flex-direction:column;line-height:1.2}
+.ceo-chip span{font-size:12px;color:var(--muted)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--c,#334);color:#fff;display:grid;place-items:center;font:600 15px var(--font-head);flex:none}
+.av.lg{width:56px;height:56px;font-size:22px}
+.av.sm{width:24px;height:24px;font-size:11px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:16px 0;border-bottom:1px solid var(--line)}
+.tab{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-head h2{font-size:20px}
+.sec-head p{color:var(--muted)}
+.hello h2{font-size:22px}
+.hello p{color:var(--muted);margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile.alert{border-color:var(--warn);background:var(--warn-bg)}
+.tl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tv{font:600 32px var(--font-head);font-variant-numeric:tabular-nums;line-height:1.1}
+.ts{color:var(--muted);font-size:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card h3{font-size:16px;margin-bottom:10px}
+.card .sub{color:var(--muted);font-size:13px;margin:-4px 0 10px}
+.empty{color:var(--muted);padding:8px 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:500;overflow-wrap:anywhere}
+.row .m{color:var(--muted);font-size:12px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.small{padding:3px 9px;font-size:12px}
+.link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font:inherit}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500;background:var(--surface2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sc,var(--st-idle));flex:none}
+.bar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:4px;min-width:3px}
+.log li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border-bottom:0}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums;flex:none;width:44px}
+ul{margin:0;padding:0;list-style:none}
+.rules li{display:flex;gap:10px;padding:5px 0}
+.rules b{color:var(--accent);flex:none}
+.note{color:var(--muted);font-size:12px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.scard .head{display:flex;gap:10px;align-items:center}
+.scard h3{font-size:17px}
+.scard .peran{color:var(--muted);font-size:13px}
+.scard .work{font-size:13px}
+.scard .work span{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--surface2);border-radius:6px;padding:2px 8px;font-size:12px}
+.profile{margin-bottom:16px}
+.profile .ph{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.profile .ph .who{display:flex;gap:14px;align-items:center}
+.profile h2{font-size:22px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+.pgrid h4{margin:0 0 6px;font:600 12px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pgrid li{padding:2px 0}
+.promptbox{margin-top:16px}
+.promptbox pre{margin:6px 0 0;background:var(--surface2);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.scene{position:relative;height:clamp(320px,60vh,600px);border-radius:12px;overflow:hidden;background:#16282a;border:1px solid var(--line)}
+.scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.scene .hint{position:absolute;left:10px;bottom:10px;right:10px;font-size:12px;color:#d6e8e4;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:6px;pointer-events:none;width:fit-content;max-width:calc(100% - 20px)}
+.selcard{margin-top:12px}
+.selcard .row{flex-wrap:wrap}
+.form{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto auto;gap:10px;align-items:end;margin-bottom:16px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.form label.inline{flex-direction:row;align-items:center;gap:6px;padding-bottom:8px;color:var(--fg);font-size:13px}
+input[type=text],select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:start}
+.col{background:var(--surface2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col h3{font-size:14px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--muted);font-variant-numeric:tabular-nums}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tcard .t{font-weight:500;overflow-wrap:anywhere}
+.tcard .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.tag{padding:1px 7px;border-radius:5px;background:var(--surface2);font-size:11px}
+.tag.hi{background:var(--warn-bg);color:var(--warn)}
+@media (max-width:820px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .form label:first-child{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Kantor Aman</h1>
+      <p>Kantor virtual dengan 7 karyawan AI</p>
+    </div>
+    <div class="ceo-chip">
+      <span class="av" style="--c:#1f2937">A</span>
+      <div><strong>Aman</strong><span>CEO</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Menu utama">
+    <a class="tab" data-v="dashboard" href="#dashboard">Dashboard CEO</a>
+    <a class="tab" data-v="karyawan" href="#karyawan">Karyawan</a>
+    <a class="tab" data-v="ruang-kerja" href="#ruang-kerja">Ruang kerja 3D</a>
+    <a class="tab" data-v="tugas" href="#tugas">Papan tugas</a>
+  </nav>
+
+  <main>
+    <section id="v-dashboard">
+      <div class="hello"><h2 id="hello"></h2><p id="today"></p></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="cols">
+        <div class="stack">
+          <div class="card"><h3>Menunggu persetujuan Anda</h3><p class="sub">Email, posting, dan pembayaran tidak keluar sebelum Anda setujui.</p><div id="approvals" class="list"></div></div>
+          <div class="card"><h3>Beban kerja tim</h3><p class="sub">Tugas yang belum selesai per karyawan.</p><div id="workload" class="list"></div></div>
+        </div>
+        <div class="stack">
+          <div class="card"><h3>Aktivitas terbaru</h3><ul id="log" class="log"></ul></div>
+          <div class="card"><h3>Aturan kantor</h3>
+            <ul class="rules">
+              <li><b>1</b><span>Agen trading hanya membaca data. Tidak ada akses eksekusi order atau ubah parameter EA.</span></li>
+              <li><b>2</b><span>Email, posting konten, dan pembayaran selalu lewat persetujuan CEO.</span></li>
+              <li><b>3</b><span>Semua aksi tercatat di log aktivitas.</span></li>
+              <li><b>4</b><span>Kata sandi, token, dan data akun tidak disimpan di kantor ini.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="note">Tugas awal adalah contoh. Perubahan yang Anda buat tersimpan di browser ini saja. <button class="link" id="reset" type="button">Atur ulang contoh</button></p>
+    </section>
+
+    <section id="v-karyawan" hidden>
+      <div class="sec-head"><div><h2>Karyawan</h2><p>7 karyawan AI dalam 4 divisi. Pilih satu untuk melihat profil dan prompt dasarnya.</p></div></div>
+      <div id="profile" class="card profile" hidden></div>
+      <div id="staff" class="grid"></div>
+    </section>
+
+    <section id="v-ruang-kerja" hidden>
+      <div class="sec-head"><div><h2>Ruang kerja 3D</h2><p>Karyawan duduk bekerja, lalu sesekali berjalan ke papan, ruang rapat, pantri, atau menemui rekan. Warna cincin menunjukkan status.</p></div></div>
+      <div class="presets" id="presets">
+        <button class="btn" data-preset="all" type="button">Seluruh kantor</button>
+        <button class="btn" data-preset="trading" type="button">Tim Trading</button>
+        <button class="btn" data-preset="konten" type="button">Tim Konten</button>
+        <button class="btn" data-preset="ceo" type="button">Ruang CEO</button>
+      </div>
+      <div id="scene" class="scene"><div class="hint">Seret untuk memutar. Cubit atau gulir untuk zoom. Ketuk karyawan untuk melihat profil dan mengikutinya.</div></div>
+      <div id="scene-fallback" class="card" hidden><h3>Tampilan 3D tidak tersedia</h3><p>Browser ini tidak bisa menampilkan 3D. Daftar karyawan dan statusnya tetap bisa dilihat di tab Karyawan.</p></div>
+      <div class="chips" id="pickchips" style="margin-top:12px"></div>
+      <p class="note" style="margin-top:10px">Gerakan karyawan adalah simulasi yang mengikuti status papan tugas. Ini bukan rekaman aktivitas agen sungguhan.</p>
+      <div class="card selcard" id="selcard"><p class="empty">Ketuk karyawan di denah atau pilih namanya di atas untuk melihat statusnya.</p></div>
+    </section>
+
+    <section id="v-tugas" hidden>
+      <div class="sec-head"><div><h2>Papan tugas</h2><p>Beri tugas ke karyawan dan pantau alurnya sampai selesai.</p></div></div>
+      <form class="form" id="taskform" autocomplete="off">
+        <label>Tugas<input type="text" id="task-title" maxlength="120" placeholder="Contoh: Rangkum email pemasok hari ini" required></label>
+        <label>Penanggung jawab<select id="task-owner"></select></label>
+        <label>Prioritas<select id="task-prio"><option value="tinggi">Tinggi</option><option value="sedang" selected>Sedang</option><option value="rendah">Rendah</option></select></label>
+        <label class="inline"><input type="checkbox" id="task-ceo"> Perlu persetujuan CEO</label>
+        <button class="btn primary" type="submit">Tambah tugas</button>
+      </form>
+      <div class="board" id="board"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+/* ---------------- Data karyawan ---------------- */
+var STAFF=[
+{id:'arga',nama:'Arga',peran:'Koordinator Operasional',divisi:'Koordinasi',warna:'#2f6f9f',desk:{x:0,z:5.6,w:2.6},
+ keahlian:['Membagi tugas','Menyusun prioritas','Laporan harian ke CEO'],
+ alat:['Papan tugas','Spreadsheet bersama','Telegram (kirim ringkasan ke CEO)'],
+ batas:['Tidak mengirim email atau memposting konten sendiri','Tidak mengubah tugas yang sudah disetujui CEO'],
+ persetujuan:['Mengubah prioritas utama minggu ini','Menambah karyawan atau akses baru'],
+ jadwal:'Hari kerja, 07.00 dan 17.00 WIB',gaya:'Tenang dan ringkas. Selalu menyebut siapa mengerjakan apa.',
+ prompt:'Kamu Arga, koordinator operasional kantor AI milik Aman (CEO).\nTugas: terima permintaan, pecah jadi tugas kecil, tunjuk karyawan yang tepat, dan rangkum progres tiap sore.\nAturan:\n- Jangan mengirim email, memposting, atau membayar. Semua itu diajukan ke CEO.\n- Pakai hanya data yang ada, jangan mengarang.\n- Bahasa Indonesia, singkat, format poin.'},
+{id:'bima',nama:'Bima',peran:'Analis Riset Pasar',divisi:'Trading',warna:'#c0762b',desk:{x:-9,z:-2,w:2.0},
+ keahlian:['Kalender ekonomi','Berita XAUUSD, USDJPY, EURUSD','Catatan jam rawan volatilitas'],
+ alat:['Feed kalender ekonomi','RSS berita keuangan','Telegram (kirim ringkasan)'],
+ batas:['Tidak memberi sinyal beli atau jual','Tidak memprediksi arah harga','Tidak mengarang angka'],
+ persetujuan:['Menambah sumber berita baru'],
+ jadwal:'Hari kerja, 06.30 WIB',gaya:'Faktual. Menyebut sumber di setiap poin.',
+ prompt:'Kamu Bima, analis riset pasar. Kamu hanya merangkum informasi.\nInput: event kalender ekonomi (WIB) dan berita terkait XAUUSD, USDJPY, EURUSD.\nTugas: daftar event berdampak tinggi, 3-5 berita relevan satu kalimat, dan catatan jam rawan volatilitas.\nAturan:\n- Tidak ada sinyal beli/jual dan tidak ada prediksi arah harga.\n- Pakai hanya angka dari input.\n- Bahasa Indonesia, singkat, format poin.'},
+{id:'laras',nama:'Laras',peran:'Analis Jurnal Trading',divisi:'Trading',warna:'#7a5ea8',desk:{x:-6.5,z:-2,w:2.0},
+ keahlian:['Win rate dan profit factor','Drawdown','Pola kerugian berulang'],
+ alat:['Laporan riwayat MT5 (CSV atau Excel, hanya baca)','Spreadsheet arsip'],
+ batas:['Tidak terhubung ke akun trading','Tidak menjamin profit','Tidak menyimpulkan bila data kurang dari 30 trade'],
+ persetujuan:['Usulan perubahan strategi atau parameter (hanya usulan, CEO yang memutuskan)'],
+ jadwal:'Mingguan, Sabtu pagi',gaya:'Teliti. Selalu memisahkan fakta dari saran.',
+ prompt:'Kamu Laras, analis jurnal trading. Kamu hanya membaca data, tidak pernah memberi perintah eksekusi order.\nInput: statistik mingguan dan daftar trade terburuk.\nTugas: ringkas performa, sebut 3 pola kerugian berulang, beri 3 saran yang bisa diuji di akun demo, dan tandai bila drawdown melewati batas.\nAturan:\n- Jika data kurang dari 30 trade, katakan kesimpulan belum kuat.\n- Jangan menjamin profit.\n- Bahasa Indonesia, singkat, format poin.'},
+{id:'raka',nama:'Raka',peran:'Pemantau EA HedgeScalper',divisi:'Trading',warna:'#3f8f5a',desk:{x:-4,z:-2,w:2.0},
+ keahlian:['Membaca log EA','Memantau spread','Eksposur hedging'],
+ alat:['File log EA (hanya baca)','Telegram (kirim peringatan)'],
+ batas:['Tidak menjalankan atau menghentikan EA','Tidak mengubah parameter EA','Tidak membuka atau menutup posisi'],
+ persetujuan:['Rekomendasi menjeda EA (CEO yang memutuskan)'],
+ jadwal:'Berkala selama jam pasar',gaya:'Waspada dan to the point. Memberi peringatan, bukan perintah.',
+ prompt:'Kamu Raka, pemantau EA HedgeScalper (MT5). Akses kamu hanya baca.\nInput: potongan log EA, spread terkini, dan eksposur hedging.\nTugas: laporkan anomali (spread melebar, error berulang, eksposur tidak seimbang) dan kirim peringatan singkat.\nAturan:\n- Jangan menjalankan, menghentikan, atau mengubah EA. Beri rekomendasi saja.\n- Sebut jam kejadian dalam WIB.\n- Bahasa Indonesia, singkat.'},
+{id:'sekar',nama:'Sekar',peran:'Penulis Konten',divisi:'Konten',warna:'#c2506b',desk:{x:3,z:-2,w:2.0},
+ keahlian:['Artikel','Skrip video pendek','Caption media sosial'],
+ alat:['Hasil riset bersama','Folder draf'],
+ batas:['Tidak memposting sendiri','Tidak menyalin teks dari sumber lain','Tidak membuat klaim profit pasti'],
+ persetujuan:['Setiap draf sebelum tayang'],
+ jadwal:'Senin sampai Jumat, draf siang hari',gaya:'Hangat, jelas, tanpa janji berlebihan.',
+ prompt:'Kamu Sekar, penulis konten. Kamu menulis draf, bukan menayangkan.\nInput: topik dan hasil riset.\nTugas: tulis draf artikel, skrip video pendek, atau caption dengan bahasa sendiri.\nAturan:\n- Jangan menyalin kalimat dari sumber.\n- Jangan membuat klaim profit atau janji hasil.\n- Serahkan draf ke Dimas untuk diperiksa, lalu ke CEO untuk persetujuan.\n- Bahasa Indonesia.'},
+{id:'dimas',nama:'Dimas',peran:'Editor dan Pemeriksa Fakta',divisi:'Konten',warna:'#5b6b78',desk:{x:5.5,z:-2,w:2.0},
+ keahlian:['Cek fakta dan angka','Gaya bahasa','Cek hak cipta'],
+ alat:['Folder draf','Pencarian web'],
+ batas:['Tidak menayangkan konten','Tidak mengubah makna draf tanpa catatan'],
+ persetujuan:['Draf final yang diteruskan ke CEO'],
+ jadwal:'Setelah draf masuk',gaya:'Kritis tapi sopan. Setiap koreksi disertai alasan.',
+ prompt:'Kamu Dimas, editor dan pemeriksa fakta.\nInput: draf dari Sekar.\nTugas: cek fakta dan angka, rapikan bahasa, tandai kalimat yang mirip sumber asli, lalu beri daftar koreksi dengan alasan.\nAturan:\n- Jangan mengubah makna tanpa catatan.\n- Jangan menayangkan apa pun.\n- Bahasa Indonesia, format poin.'},
+{id:'nadia',nama:'Nadia',peran:'Sekretaris dan Administrasi',divisi:'Kantor',warna:'#2a8f95',desk:{x:9.5,z:-2,w:2.0},
+ keahlian:['Meringkas email','Draf balasan','Kalender dan pengingat tenggat','Rekap data ke spreadsheet'],
+ alat:['Kotak surat (baca dan buat draf)','Kalender','Spreadsheet'],
+ batas:['Tidak mengirim email tanpa persetujuan','Tidak melakukan pembayaran','Tidak menghapus data'],
+ persetujuan:['Mengirim email dan undangan','Setiap pembayaran atau transfer'],
+ jadwal:'Hari kerja, 07.30 dan 16.00 WIB',gaya:'Rapi dan sopan. Menyiapkan, tidak memutuskan.',
+ prompt:'Kamu Nadia, sekretaris dan administrasi untuk Aman (CEO).\nTugas: ringkas email masuk, buat draf balasan, atur pengingat tenggat, dan rekap data ke spreadsheet.\nAturan:\n- Jangan mengirim email, membayar, atau menghapus data. Ajukan ke CEO.\n- Tandai email yang butuh keputusan segera.\n- Bahasa Indonesia, sopan, singkat.'}
+];
+var CEO={id:'aman',nama:'Aman',peran:'CEO',warna:'#1f2937'};
+var staffById={};STAFF.forEach(function(s){staffById[s.id]=s});
+
+/* ---------------- State ---------------- */
+var KEY='kantor-aman-v1';
+var COLS=[['antre','Antre'],['berjalan','Berjalan'],['menunggu','Menunggu CEO'],['selesai','Selesai']];
+var state;
+function seed(){
+  var n=Date.now();
+  return {nextId:100,tasks:[
+    {id:'t1',title:'Ringkasan pagi XAUUSD, USDJPY, EURUSD',owner:'bima',prio:'tinggi',col:'berjalan',ceo:false,note:''},
+    {id:'t2',title:'Evaluasi jurnal trading minggu ini',owner:'laras',prio:'sedang',col:'berjalan',ceo:false,note:''},
+    {id:'t3',title:'Cek log dan spread EA HedgeScalper',owner:'raka',prio:'tinggi',col:'berjalan',ceo:false,note:''},
+    {id:'t4',title:'Draf artikel cara membaca kalender ekonomi',owner:'sekar',prio:'sedang',col:'berjalan',ceo:true,note:''},
+    {id:'t5',title:'Periksa fakta draf artikel',owner:'dimas',prio:'sedang',col:'antre',ceo:false,note:''},
+    {id:'t6',title:'Draf balasan email pemasok',owner:'nadia',prio:'rendah',col:'menunggu',ceo:true,note:''},
+    {id:'t7',title:'Jadwalkan posting media sosial minggu ini',owner:'sekar',prio:'rendah',col:'menunggu',ceo:true,note:''},
+    {id:'t8',title:'Susun prioritas minggu ini',owner:'arga',prio:'tinggi',col:'selesai',ceo:false,note:''},
+    {id:'t9',title:'Rekap pengeluaran bulan ini ke spreadsheet',owner:'nadia',prio:'rendah',col:'antre',ceo:false,note:''}
+  ],log:[
+    {at:n-6*60000,text:'Bima mulai mengumpulkan kalender dan berita hari ini'},
+    {at:n-22*60000,text:'Arga menyelesaikan prioritas minggu ini'},
+    {at:n-41*60000,text:'Nadia mengajukan draf balasan email untuk persetujuan CEO'},
+    {at:n-55*60000,text:'Sekar mengajukan jadwal posting untuk persetujuan CEO'},
+    {at:n-90*60000,text:'Laras mulai membaca laporan riwayat MT5'}
+  ]};
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.tasks)&&Array.isArray(s.log))return s;}}catch(e){}
+  return seed();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+state=load();
+
+function addLog(text){state.log.unshift({at:Date.now(),text:text});state.log=state.log.slice(0,40);}
+function nm(id){return staffById[id]?staffById[id].nama:'Seseorang';}
+function statusOf(id){
+  var run=false,wait=false;
+  state.tasks.forEach(function(t){if(t.owner===id){if(t.col==='berjalan')run=true;if(t.col==='menunggu')wait=true;}});
+  return run?'bekerja':(wait?'menunggu':'siaga');
+}
+var STATUS_LABEL={bekerja:'Bekerja',menunggu:'Menunggu CEO',siaga:'Siaga'};
+var STATUS_VAR={bekerja:'var(--st-work)',menunggu:'var(--st-wait)',siaga:'var(--st-idle)'};
+function currentTask(id){
+  var t=state.tasks.filter(function(x){return x.owner===id&&x.col==='berjalan';})[0];
+  return t?t.title:'Belum ada tugas berjalan';
+}
+function pill(st){return '<span class="pill" style="--sc:'+STATUS_VAR[st]+'"><span class="dot"></span>'+STATUS_LABEL[st]+'</span>';}
+function avatar(s,cls){return '<span class="av '+(cls||'')+'" style="--c:'+s.warna+'">'+esc(s.nama.charAt(0))+'</span>';}
+function fmtTime(ms){try{return new Date(ms).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace(':','.');}catch(e){return '';}}
+
+/* ---------------- Aksi tugas ---------------- */
+function act(id,a){
+  var t=state.tasks.filter(function(x){return x.id===id;})[0];
+  if(a==='hapus'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});save();renderAll();return;}
+  if(!t)return;
+  var who=nm(t.owner);
+  if(a==='mulai'){t.col='berjalan';t.note='';addLog(who+' mulai mengerjakan: '+t.title);}
+  else if(a==='ajukan'){t.col='menunggu';addLog(who+' mengajukan persetujuan CEO: '+t.title);}
+  else if(a==='selesai'){t.col='selesai';addLog(who+' menyelesaikan: '+t.title);}
+  else if(a==='setuju'){t.col='selesai';t.note='';addLog('Aman menyetujui: '+t.title);}
+  else if(a==='tolak'){t.col='antre';t.note='Ditolak CEO, perlu revisi';addLog('Aman menolak dan meminta revisi: '+t.title);}
+  else if(a==='buka'){t.col='antre';addLog(who+' membuka kembali: '+t.title);}
+  save();renderAll();
+}
+
+/* ---------------- Render ---------------- */
+function renderDash(){
+  var h=new Date().getHours();
+  var sap=h<11?'pagi':(h<15?'siang':(h<18?'sore':'malam'));
+  $('#hello').textContent='Selamat '+sap+', Aman.';
+  try{$('#today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}
+  var c={antre:0,berjalan:0,menunggu:0,selesai:0};
+  state.tasks.forEach(function(t){c[t.col]++;});
+  var working=STAFF.filter(function(s){return statusOf(s.id)==='bekerja';}).length;
+  $('#tiles').innerHTML=
+    '<div class="tile"><span class="tl">Tugas berjalan</span><span class="tv">'+c.berjalan+'</span><span class="ts">dari '+(c.antre+c.berjalan+c.menunggu)+' tugas aktif</span></div>'+
+    '<div class="tile'+(c.menunggu?' alert':'')+'"><span class="tl">Menunggu Anda</span><span class="tv">'+c.menunggu+'</span><span class="ts">'+(c.menunggu?'perlu keputusan CEO':'tidak ada antrean')+'</span></div>'+
+    '<div class="tile"><span class="tl">Karyawan bekerja</span><span class="tv">'+working+'<small style="font-size:16px;color:var(--muted)"> / '+STAFF.length+'</small></span><span class="ts">sisanya siaga atau menunggu</span></div>'+
+    '<div class="tile"><span class="tl">Selesai</span><span class="tv">'+c.selesai+'</span><span class="ts">tugas</span></div>';
+  var pend=state.tasks.filter(function(t){return t.col==='menunggu';});
+  $('#approvals').innerHTML=pend.length?pend.map(function(t){
+    var s=staffById[t.owner]||STAFF[0];
+    return '<div class="row">'+avatar(s,'sm')+'<div class="grow"><div class="t">'+esc(t.title)+'</div><div class="m">'+esc(s.nama)+' · '+esc(s.peran)+'</div></div>'+
+      '<div class="btns"><button class="btn primary small" data-act="setuju" data-id="'+t.id+'" type="button">Setujui</button><button class="btn small" data-act="tolak" data-id="'+t.id+'" type="button">Tolak</button></div></div>';
+  }).join(''):'<p class="empty">Tidak ada yang menunggu persetujuan.</p>';
+  var counts=STAFF.map(function(s){return state.tasks.filter(function(t){return t.owner===s.id&&t.col!=='selesai';}).length;});
+  var max=Math.max.apply(null,counts.concat([1]));
+  $('#workload').innerHTML=STAFF.map(function(s,i){
+    return '<div class="row">'+avatar(s,'sm')+'<div class="grow"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">'+esc(s.nama)+'</span><span class="m">'+STATUS_LABEL[statusOf(s.id)]+' · '+counts[i]+' tugas</span></div>'+
+      '<div class="bar" style="margin-top:4px"><i style="--c:'+s.warna+';width:'+Math.round(counts[i]/max*100)+'%"></i></div></div></div>';
+  }).join('');
+  $('#log').innerHTML=state.log.slice(0,8).map(function(l){return '<li><time>'+fmtTime(l.at)+'</time><span>'+esc(l.text)+'</span></li>';}).join('');
+}
+
+var profileId=null;
+function renderStaff(){
+  $('#staff').innerHTML=STAFF.map(function(s){
+    var st=statusOf(s.id);
+    return '<div class="scard"><div class="head">'+avatar(s,'lg')+'<div><h3>'+esc(s.nama)+'</h3><div class="peran">'+esc(s.peran)+'</div></div></div>'+
+      '<div>'+pill(st)+' <span class="chip">'+esc(s.divisi)+'</span></div>'+
+      '<div class="work"><span>Sekarang:</span> '+esc(currentTask(s.id))+'</div>'+
+      '<div class="chips">'+s.keahlian.slice(0,3).map(function(k){return '<span class="chip">'+esc(k)+'</span>';}).join('')+'</div>'+
+      '<div><button class="btn small" data-profile="'+s.id+'" type="button">Lihat profil</button></div></div>';
+  }).join('');
+  renderProfile();
+}
+function li(a){return a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');}
+function renderProfile(){
+  var box=$('#profile');
+  var s=staffById[profileId];
+  if(!s){box.hidden=true;box.innerHTML='';return;}
+  box.hidden=false;
+  box.innerHTML='<div class="ph"><div class="who">'+avatar(s,'lg')+'<div><h2>'+esc(s.nama)+'</h2><div class="peran" style="color:var(--muted)">'+esc(s.peran)+' · Divisi '+esc(s.divisi)+'</div><div style="margin-top:6px">'+pill(statusOf(s.id))+'</div></div></div>'+
+    '<button class="btn" id="closeprofile" type="button">Tutup</button></div>'+
+    '<p style="margin-top:12px"><strong>Gaya kerja:</strong> '+esc(s.gaya)+'</p>'+
+    '<p style="margin-top:4px"><strong>Tugas sekarang:</strong> '+esc(currentTask(s.id))+'</p>'+
+    '<p style="margin-top:4px"><strong>Jadwal:</strong> '+esc(s.jadwal)+'</p>'+
+    '<div class="pgrid">'+
+      '<div><h4>Keahlian</h4><ul>'+li(s.keahlian)+'</ul></div>'+
+      '<div><h4>Alat yang boleh dipakai</h4><ul>'+li(s.alat)+'</ul></div>'+
+      '<div><h4>Tidak boleh</h4><ul>'+li(s.batas)+'</ul></div>'+
+      '<div><h4>Perlu persetujuan CEO untuk</h4><ul>'+li(s.persetujuan)+'</ul></div>'+
+    '</div>'+
+    '<div class="promptbox"><div class="row" style="justify-content:space-between"><h4 style="margin:0;font:600 12px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Prompt dasar (system prompt)</h4><button class="btn small" id="copyprompt" type="button">Salin prompt</button></div><pre id="promptpre">'+esc(s.prompt)+'</pre></div>';
+}
+function openProfile(id){
+  profileId=id;renderProfile();
+  if(location.hash!=='#karyawan'){location.hash='karyawan';}else{route();}
+  var b=$('#profile');if(b&&!b.hidden)b.scrollIntoView({block:'start'});
+}
+
+function taskCard(t){
+  var s=staffById[t.owner]||STAFF[0];
+  var btns='';
+  if(t.col==='antre')btns='<button class="btn small primary" data-act="mulai" data-id="'+t.id+'" type="button">Mulai</button>';
+  else if(t.col==='berjalan')btns=t.ceo?'<button class="btn small primary" data-act="ajukan" data-id="'+t.id+'" type="button">Ajukan ke CEO</button>':'<button class="btn small primary" data-act="selesai" data-id="'+t.id+'" type="button">Selesai</button>';
+  else if(t.col==='menunggu')btns='<button class="btn small primary" data-act="setuju" data-id="'+t.id+'" type="button">Setujui</button><button class="btn small" data-act="tolak" data-id="'+t.id+'" type="button">Tolak</button>';
+  else btns='<button class="btn small" data-act="buka" data-id="'+t.id+'" type="button">Buka lagi</button>';
+  btns+='<button class="btn small" data-act="hapus" data-id="'+t.id+'" type="button" aria-label="Hapus tugas">Hapus</button>';
+  return '<div class="tcard"><div class="t">'+esc(t.title)+'</div>'+
+    '<div class="m">'+avatar(s,'sm')+'<span>'+esc(s.nama)+'</span><span class="tag'+(t.prio==='tinggi'?' hi':'')+'">'+esc(t.prio)+'</span>'+(t.ceo?'<span class="tag">perlu CEO</span>':'')+'</div>'+
+    (t.note?'<div class="m">'+esc(t.note)+'</div>':'')+
+    '<div class="btns">'+btns+'</div></div>';
+}
+function renderBoard(){
+  $('#board').innerHTML=COLS.map(function(c){
+    var items=state.tasks.filter(function(t){return t.col===c[0];});
+    return '<div class="col"><h3>'+c[1]+'<span>'+items.length+'</span></h3>'+(items.length?items.map(taskCard).join(''):'<p class="empty">Kosong</p>')+'</div>';
+  }).join('');
+}
+function renderAll(){renderDash();renderStaff();renderBoard();refreshScene();}
+
+/* ---------------- Routing ---------------- */
+var VIEWS=['dashboard','karyawan','ruang-kerja','tugas'];
+function route(){
+  var h=location.hash.slice(1);var v=VIEWS.indexOf(h)>=0?h:'dashboard';
+  VIEWS.forEach(function(n){$('#v-'+n).hidden=(n!==v);});
+  $$('.tab').forEach(function(a){a.setAttribute('aria-current',a.getAttribute('data-v')===v?'page':'false');});
+  if(v==='ruang-kerja')startScene();else stopScene();
+}
+window.addEventListener('hashchange',function(){route();window.scrollTo(0,0);});
+
+/* ---------------- Event ---------------- */
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-act]');
+  if(a){act(a.getAttribute('data-id'),a.getAttribute('data-act'));return;}
+  var p=e.target.closest('[data-profile]');
+  if(p){openProfile(p.getAttribute('data-profile'));return;}
+  if(e.target.id==='closeprofile'){profileId=null;renderProfile();return;}
+  if(e.target.id==='copyprompt'){copyPrompt(e.target);return;}
+  var pr=e.target.closest('[data-preset]');
+  if(pr){goPreset(pr.getAttribute('data-preset'));return;}
+  var pk=e.target.closest('[data-pick]');
+  if(pk){selectPerson(pk.getAttribute('data-pick'),true);return;}
+});
+function copyPrompt(btn){
+  var s=staffById[profileId];if(!s)return;
+  var done=function(msg){btn.textContent=msg;setTimeout(function(){btn.textContent='Salin prompt';},2200);};
+  var fallback=function(){
+    var pre=$('#promptpre');var r=document.createRange();r.selectNodeContents(pre);
+    var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);done('Teks dipilih, salin manual');
+  };
+  try{navigator.clipboard.writeText(s.prompt).then(function(){done('Tersalin');},fallback);}catch(err){fallback();}
+}
+$('#taskform').addEventListener('submit',function(e){
+  e.preventDefault();
+  var title=$('#task-title').value.trim();if(!title)return;
+  var owner=$('#task-owner').value;
+  state.tasks.unshift({id:'t'+(state.nextId++),title:title,owner:owner,prio:$('#task-prio').value,col:'antre',ceo:$('#task-ceo').checked,note:''});
+  addLog('Aman memberi tugas ke '+nm(owner)+': '+title);
+  $('#task-title').value='';$('#task-ceo').checked=false;
+  save();renderAll();
+});
+$('#task-owner').innerHTML=STAFF.map(function(s){return '<option value="'+s.id+'">'+esc(s.nama)+' ('+esc(s.peran)+')</option>';}).join('');
+var resetTimer=null;
+$('#reset').addEventListener('click',function(){
+  var b=$('#reset');
+  if(b.getAttribute('data-ask')!=='1'){
+    b.setAttribute('data-ask','1');b.textContent='Yakin? Klik lagi untuk mengatur ulang';
+    clearTimeout(resetTimer);resetTimer=setTimeout(function(){b.removeAttribute('data-ask');b.textContent='Atur ulang contoh';},4000);
+    return;
+  }
+  clearTimeout(resetTimer);b.removeAttribute('data-ask');b.textContent='Atur ulang contoh';
+  state=seed();save();renderAll();
+});
+$('#pickchips').innerHTML=STAFF.map(function(s){return '<button class="btn small" data-pick="'+s.id+'" type="button">'+esc(s.nama)+'</button>';}).join('')+'<button class="btn small" data-pick="aman" type="button">Aman (CEO)</button>';
+
+/* ---------------- Ruang kerja 3D ---------------- */
+var S=null,sceneTried=false;
+var PRESETS={
+  all:{tx:0,ty:0.8,tz:0.5,r:27,az:0.25,pol:1.0},
+  trading:{tx:-6.5,ty:1.1,tz:-2,r:11,az:0.25,pol:1.15},
+  konten:{tx:4.4,ty:1.1,tz:-2,r:10,az:-0.25,pol:1.15},
+  ceo:{tx:0,ty:1.2,tz:-7,r:10,az:0,pol:1.2}
+};
+var RING={bekerja:0x22c55e,menunggu:0xf59e0b,siaga:0x94a3b8};
+function startScene(){
+  if(!sceneTried){sceneTried=true;S=buildScene();}
+  if(S&&!S.running){S.running=true;S.resize();S.last=performance.now();requestAnimationFrame(S.loop);}
+}
+function stopScene(){if(S)S.running=false;}
+function goPreset(n){if(S&&PRESETS[n]){S.follow=null;Object.assign(S.goal,PRESETS[n]);}}
+function refreshScene(){
+  if(!S)return;
+  STAFF.forEach(function(s){var p=S.people[s.id];if(p)p.ringMat.color.setHex(RING[statusOf(s.id)]);});
+  drawBoard();
+  if(S.selected)renderSel(S.selected);
+}
+function selectPerson(id,focus){
+  if(!S){renderSel(id);return;}
+  S.selected=id;
+  Object.keys(S.people).forEach(function(k){S.people[k].ring.scale.setScalar(k===id?1.6:1);});
+  renderSel(id);
+  if(focus){S.follow=id;var p=S.people[id];if(p){var v=new THREE.Vector3();p.group.getWorldPosition(v);S.goal.tx=v.x;S.goal.ty=1.2;S.goal.tz=v.z+0.8;S.goal.r=9;}}
+}
+function renderSel(id){
+  var c=$('#selcard');
+  if(id==='aman'){
+    c.innerHTML='<div class="row">'+avatar(CEO,'lg')+'<div class="grow"><h3 style="margin:0">Aman</h3><div class="m">CEO · Ruang CEO</div><div class="m" id="selact" style="margin-top:2px">'+esc(S&&S.people.aman?S.people.aman.label:'')+'</div></div><a class="btn" href="#dashboard" style="text-decoration:none">Buka Dashboard CEO</a></div>';
+    return;
+  }
+  var s=staffById[id];if(!s)return;
+  c.innerHTML='<div class="row">'+avatar(s,'lg')+'<div class="grow"><h3 style="margin:0">'+esc(s.nama)+'</h3><div class="m">'+esc(s.peran)+' · Divisi '+esc(s.divisi)+'</div><div style="margin-top:6px">'+pill(statusOf(id))+'</div><div class="m" style="margin-top:6px">Tugas: '+esc(currentTask(id))+'</div><div class="m" id="selact" style="margin-top:2px">'+esc(S&&S.people[id]?S.people[id].label:'')+'</div></div><button class="btn primary" data-profile="'+id+'" type="button">Buka profil</button></div>';
+}
+function drawBoard(){
+  if(!S||!S.boardCtx)return;
+  var g=S.boardCtx,W=640,H=336;
+  var c={antre:0,berjalan:0,menunggu:0,selesai:0};
+  state.tasks.forEach(function(t){c[t.col]++;});
+  g.fillStyle='#10312d';g.fillRect(0,0,W,H);
+  g.fillStyle='#9fd9cf';g.font='600 28px Inter, system-ui, sans-serif';g.fillText('PAPAN KOORDINASI',28,50);
+  var rows=[['Antre',c.antre,'#94a3b8'],['Berjalan',c.berjalan,'#22c55e'],['Menunggu CEO',c.menunggu,'#f59e0b'],['Selesai',c.selesai,'#38bdf8']];
+  var max=Math.max(1,c.antre,c.berjalan,c.menunggu,c.selesai);
+  rows.forEach(function(r,i){
+    var y=90+i*58;
+    g.fillStyle='#e6f3f0';g.font='500 24px Inter, system-ui, sans-serif';g.fillText(r[0],28,y+22);
+    g.fillStyle='rgba(255,255,255,.12)';g.fillRect(250,y,300,26);
+    g.fillStyle=r[2];g.fillRect(250,y,Math.max(6,300*r[1]/max),26);
+    g.fillStyle='#e6f3f0';g.fillText(String(r[1]),568,y+22);
+  });
+  S.boardTex.needsUpdate=true;
+}
+
+function buildScene(){
+  var holder=$('#scene'),fb=$('#scene-fallback');
+  if(!window.THREE){fb.hidden=false;holder.hidden=true;return null;}
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(err){fb.hidden=false;holder.hidden=true;return null;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x16282a);
+  var el=renderer.domElement;
+  el.setAttribute('role','img');
+  el.setAttribute('aria-label','Denah 3D kantor dengan 7 karyawan AI dan ruang CEO. Gunakan tombol di bawah untuk memilih karyawan.');
+  holder.insertBefore(el,holder.firstChild);
+  var scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x16282a,40,75);
+  var camera=new THREE.PerspectiveCamera(45,1,0.1,200);
+  scene.add(new THREE.AmbientLight(0xffffff,0.8));
+  var sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(8,18,12);scene.add(sun);
+
+  function mat(c){return new THREE.MeshLambertMaterial({color:c});}
+  function box(w,h,d,c,x,y,z,parent){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(parent||scene).add(m);return m;}
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+  function labelSprite(text){
+    var c=document.createElement('canvas');c.width=300;c.height=84;var g=c.getContext('2d');
+    g.fillStyle='rgba(12,28,26,0.85)';rr(g,4,6,292,70,34);g.fill();
+    g.fillStyle='#ffffff';g.font='600 38px Inter, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,150,42);
+    var t=new THREE.CanvasTexture(c);
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
+    sp.scale.set(1.8,0.5,1);return sp;
+  }
+  function floorText(text,x,z,w,col){
+    var c=document.createElement('canvas');c.width=512;c.height=128;var g=c.getContext('2d');
+    g.fillStyle=col;g.font='700 64px Space Grotesk, Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,64);
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+    m.rotation.x=-Math.PI/2;m.position.set(x,0.02,z);scene.add(m);
+  }
+
+  /* lantai dan dinding */
+  var tc=document.createElement('canvas');tc.width=tc.height=128;var tg=tc.getContext('2d');
+  tg.fillStyle='#d9e1de';tg.fillRect(0,0,128,128);tg.strokeStyle='#c3cfcb';tg.lineWidth=3;tg.strokeRect(0,0,128,128);
+  var tt=new THREE.CanvasTexture(tc);tt.wrapS=tt.wrapT=THREE.RepeatWrapping;tt.repeat.set(13,9);
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(26,18),new THREE.MeshLambertMaterial({map:tt}));
+  floor.rotation.x=-Math.PI/2;scene.add(floor);
+  box(26.6,0.3,18.6,0x2b3f3d,0,-0.16,0);
+  box(26,4.2,0.3,0xe8eeec,0,2.1,-9.15);
+  box(0.3,4.2,18,0xe3eae7,-13.15,2.1,0);
+  function zone(x,z,w,d,col){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.2}));m.rotation.x=-Math.PI/2;m.position.set(x,0.01,z);scene.add(m);}
+  zone(-6.5,-2.2,8.6,4.2,0xc0762b);zone(4.25,-2.2,5.8,4.2,0xc2506b);zone(9.5,-2.2,2.9,4.2,0x2a8f95);zone(0,5.2,4.4,3.4,0x2f6f9f);
+  floorText('TRADING',-6.5,0.4,4,'rgba(60,70,68,.7)');
+  floorText('KONTEN',4.25,0.4,3.6,'rgba(60,70,68,.7)');
+  floorText('KANTOR',9.5,0.4,3,'rgba(60,70,68,.7)');
+
+  /* papan koordinasi di dinding kiri */
+  var bc=document.createElement('canvas');bc.width=640;bc.height=336;
+  var bt=new THREE.CanvasTexture(bc);
+  var board=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.73),new THREE.MeshBasicMaterial({map:bt}));
+  board.rotation.y=Math.PI/2;board.position.set(-12.98,2.3,-1);scene.add(board);
+
+  /* meja rapat */
+  var rug=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,0.02,40),mat(0x4a6d6a));rug.position.set(0,0.011,1.6);scene.add(rug);
+  var mt=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,0.08,32),mat(0xb98f62));mt.position.set(0,0.8,1.6);scene.add(mt);
+  var mp=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.22,0.78,16),mat(0x6b7b78));mp.position.set(0,0.39,1.6);scene.add(mp);
+  for(var i=0;i<6;i++){
+    var a=i/6*Math.PI*2,cx=Math.sin(a)*1.95,cz=1.6+Math.cos(a)*1.95;
+    var ch=new THREE.Group();ch.position.set(cx,0,cz);ch.rotation.y=a+Math.PI;
+    box(0.55,0.08,0.55,0x2f3b3d,0,0.5,0,ch);box(0.55,0.6,0.08,0x2f3b3d,0,0.85,-0.25,ch);box(0.06,0.5,0.06,0x2f3b3d,0,0.25,0,ch);
+    scene.add(ch);
+  }
+  /* tanaman */
+  [[12,-7.8],[-12,7.8],[12,7.8]].forEach(function(p){
+    var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.28,0.55,16),mat(0x8a6a4b));pot.position.set(p[0],0.28,p[1]);scene.add(pot);
+    var lf=new THREE.Mesh(new THREE.SphereGeometry(0.62,16,12),mat(0x3f8f5a));lf.position.set(p[0],1.1,p[1]);scene.add(lf);
+  });
+
+  /* pantri di dinding kanan */
+  box(0.8,0.9,2.8,0xb9c4c1,12.45,0.45,2.6);
+  box(0.82,0.04,2.84,0x6b7b78,12.45,0.92,2.6);
+  var cool=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.5,16),new THREE.MeshLambertMaterial({color:0x7cc4e8,transparent:true,opacity:0.8}));cool.position.set(12.45,1.19,1.8);scene.add(cool);
+  box(0.4,0.34,0.4,0x1f2a2e,12.45,1.11,3.4);
+  floorText('PANTRI',11.6,4.9,2.6,'rgba(60,70,68,.7)');
+
+  /* ruang CEO berdinding kaca */
+  var rug2=new THREE.Mesh(new THREE.PlaneGeometry(6.8,3.3),new THREE.MeshLambertMaterial({color:0x3a5a58}));
+  rug2.rotation.x=-Math.PI/2;rug2.position.set(0,0.012,-7.3);scene.add(rug2);
+  var glass=new THREE.MeshLambertMaterial({color:0x9ed6d0,transparent:true,opacity:0.2,side:THREE.DoubleSide});
+  function pane(w,h,d,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),glass);m.position.set(x,y,z);scene.add(m);}
+  pane(2.7,2.6,0.05,-2.15,1.3,-5.6);pane(2.7,2.6,0.05,2.15,1.3,-5.6);
+  pane(0.05,2.6,3.4,-3.5,1.3,-7.3);pane(0.05,2.6,3.4,3.5,1.3,-7.3);
+  box(7.1,0.08,0.08,0x24403d,0,2.62,-5.6);box(0.08,2.64,0.08,0x24403d,-3.5,1.3,-5.6);box(0.08,2.64,0.08,0x24403d,3.5,1.3,-5.6);
+  box(0.08,2.64,0.08,0x24403d,-0.8,1.3,-5.6);box(0.08,2.64,0.08,0x24403d,0.8,1.3,-5.6);
+
+  /* meja dan orang */
+  var SKIN=[0xe0b090,0xc68e6a,0x8d5a3b,0xf0c8a8,0xb57d57,0xd9a47f,0x9c6644,0xe8bb98];
+  var HAIR=[0x2a2118,0x1c1c1c,0x3b2a1e,0x14110f];
+  var people={},pick=[];
+  function addDesk(x,z,w,deskCol){
+    var g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+    box(w,0.08,1.0,deskCol||0xb98f62,0,0.76,0,g);
+    box(0.06,0.74,0.9,0x6b7b78,-(w/2-0.1),0.37,0,g);box(0.06,0.74,0.9,0x6b7b78,(w/2-0.1),0.37,0,g);
+    var monW=w>2.4?3:1;
+    for(var k=0;k<monW;k++){
+      var mx=monW===1?0:(k-1)*0.95;
+      box(0.9,0.55,0.06,0x1b2325,mx,1.15,-0.15,g);box(0.08,0.2,0.08,0x1b2325,mx,0.9,-0.15,g);
+      var sc=new THREE.Mesh(new THREE.PlaneGeometry(0.82,0.47),new THREE.MeshBasicMaterial({color:0x2f6663}));
+      sc.rotation.y=Math.PI;sc.position.set(mx,1.15,-0.185);g.add(sc);
+    }
+    box(0.5,0.03,0.18,0x30393b,0,0.81,-0.42,g);
+    box(0.6,0.08,0.6,0x2f3b3d,0,0.5,-0.95,g);box(0.6,0.7,0.08,0x2f3b3d,0,0.9,-1.28,g);box(0.06,0.5,0.06,0x2f3b3d,0,0.25,-0.95,g);
+    return g;
+  }
+  /* ---- manusia berpose dengan sendi ---- */
+  var PANTS=0x2d3646,SHOE=0x1b1f24,T_LEN=0.42,S_LEN=0.5,U_LEN=0.3,F_LEN=0.27,HIP_STAND=0.995,HIP_SIT=0.575,LANE=-1.0;
+  function limb(len,r0,r1,col){var m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,len,10),mat(col));m.position.y=-len/2;return m;}
+  function bubbleSprite(){
+    var c=document.createElement('canvas');c.width=128;c.height=72;var g=c.getContext('2d');
+    g.fillStyle='rgba(255,255,255,0.95)';rr(g,6,6,116,44,20);g.fill();
+    g.beginPath();g.moveTo(40,48);g.lineTo(52,66);g.lineTo(62,48);g.closePath();g.fill();
+    g.fillStyle='#334155';[44,64,84].forEach(function(x){g.beginPath();g.arc(x,28,6,0,Math.PI*2);g.fill();});
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+    sp.scale.set(0.7,0.39,1);return sp;
+  }
+  function makeHuman(id,nameText,color,idx,isCeo,seat,exitPts){
+    var root=new THREE.Group();scene.add(root);
+    function reg(m){m.userData.pid=id;pick.push(m);return m;}
+    var skin=SKIN[idx%SKIN.length];
+    var hips=new THREE.Group();root.add(hips);
+    hips.add(reg(new THREE.Mesh(new THREE.BoxGeometry(0.36,0.17,0.22),mat(PANTS))));
+    var torso=new THREE.Group();torso.position.y=0.06;hips.add(torso);
+    var chest=reg(new THREE.Mesh(new THREE.BoxGeometry(0.4,0.52,0.24),mat(color)));chest.position.y=0.3;torso.add(chest);
+    if(isCeo){var tie=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.34,0.02),mat(0x0d7a69));tie.position.set(0,0.32,0.125);torso.add(tie);}
+    var head=new THREE.Group();head.position.y=0.62;torso.add(head);
+    var skull=reg(new THREE.Mesh(new THREE.SphereGeometry(0.16,18,14),mat(skin)));skull.position.y=0.14;head.add(skull);
+    var hair=reg(new THREE.Mesh(new THREE.SphereGeometry(0.17,18,12,0,Math.PI*2,0,Math.PI*0.55),mat(HAIR[idx%HAIR.length])));hair.position.y=0.15;hair.rotation.x=-0.45;head.add(hair);
+    [-0.06,0.06].forEach(function(x){var e=new THREE.Mesh(new THREE.SphereGeometry(0.02,8,6),mat(0x111111));e.position.set(x,0.15,0.145);head.add(e);});
+    function makeArm(sx){
+      var sh=new THREE.Group();sh.position.set(sx*0.26,0.48,0);torso.add(sh);
+      sh.add(reg(limb(U_LEN,0.055,0.05,color)));
+      var el=new THREE.Group();el.position.y=-U_LEN;sh.add(el);
+      el.add(reg(limb(F_LEN,0.045,0.04,skin)));
+      var hd=reg(new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8),mat(skin)));hd.position.y=-F_LEN;el.add(hd);
+      return {sh:sh,el:el};
+    }
+    function makeLeg(sx){
+      var th=new THREE.Group();th.position.set(sx*0.1,-0.02,0);hips.add(th);
+      th.add(reg(limb(T_LEN,0.075,0.065,PANTS)));
+      var kn=new THREE.Group();kn.position.y=-T_LEN;th.add(kn);
+      kn.add(reg(limb(S_LEN,0.062,0.05,PANTS)));
+      var ft=reg(new THREE.Mesh(new THREE.BoxGeometry(0.1,0.07,0.24),mat(SHOE)));ft.position.set(0,-S_LEN-0.02,0.05);kn.add(ft);
+      return {th:th,kn:kn};
+    }
+    var ringMat=new THREE.MeshBasicMaterial({color:0x94a3b8});
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.03,8,24),ringMat);ring.rotation.x=Math.PI/2;root.add(ring);
+    var lab=labelSprite(nameText);root.add(lab);
+    var bub=bubbleSprite();bub.visible=false;root.add(bub);
+    var p={id:id,idx:idx,isCeo:!!isCeo,group:root,hips:hips,torso:torso,head:head,
+      armL:makeArm(-1),armR:makeArm(1),legL:makeLeg(-1),legR:makeLeg(1),ring:ring,ringMat:ringMat,lab:lab,bub:bub,
+      sx:seat.x,sz:seat.z,x:seat.x,z:seat.z,heading:0,sit:1,walkAmt:0,phase:idx*1.7,
+      mode:'seat',after:'act',wantSit:true,path:[],retPath:[],act:null,actT:0,timer:4+idx*3.5+Math.random()*4,
+      exit:exitPts,exitS:null,visited:0,visitor:null,visitee:null,occKey:null,
+      arm:[0,0,0,0],hy:0,hp:0,pose:'type',label:'',tagLabel:''};
+    root.position.set(p.x,0,p.z);
+    people[id]=p;
+    return p;
+  }
+  function rowExit(gx,sz){return [{x:gx,z:sz},{x:gx,z:LANE}];}
+  var GAP={bima:-7.75,laras:-5.25,raka:-2.0,sekar:1.5,dimas:7.5,nadia:11.25};
+  STAFF.forEach(function(s,i){
+    var seat={x:s.desk.x,z:s.desk.z-0.95};
+    addDesk(s.desk.x,s.desk.z,s.desk.w);
+    var ex=s.id==='arga'?[{x:-3.2,z:4.65},{x:-3.2,z:LANE}]:rowExit(GAP[s.id],seat.z);
+    var p=makeHuman(s.id,s.nama,parseInt(s.warna.slice(1),16),i,false,seat,ex);
+    if(s.id==='arga')p.exitS=[{x:-1.9,z:4.65}];
+  });
+  addDesk(0,-7.4,2.8,0x7a5a3a);
+  makeHuman('aman','Aman (CEO)',0x1f2937,7,true,{x:0,z:-8.35},[{x:-2.0,z:-8.35},{x:-2.0,z:-6.3},{x:-0.3,z:-6.3},{x:-0.3,z:LANE}]);
+  people.aman.ringMat.color.setHex(0x38c4aa);
+  var plist=STAFF.map(function(s){return people[s.id];}).concat([people.aman]);
+
+  /* ---- perilaku: duduk, berjalan, berdiskusi ---- */
+  var M_N=[{x:-2.6,z:1.6},{x:-1.9,z:0.0},{x:0,z:LANE},{x:1.9,z:0.0},{x:2.6,z:1.6}];
+  var M_S=[{x:-2.0,z:3.7},{x:2.0,z:3.7}];
+  var BOARD_Z=[-0.4,0.3,1.0],COOL_Z=[2.1,3.1],occ={};
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function cl(v,a,b){return Math.max(a,Math.min(b,v));}
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function angDiff(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a));}
+  function nameOf(id){return id==='aman'?'Aman':nm(id);}
+  function cp(w){return {x:w.x,z:w.z};}
+  function statusFor(p){return p.isCeo?'bekerja':statusOf(p.id);}
+  function nextDelay(p){var st=statusFor(p);return st==='siaga'?rnd(10,22):(st==='menunggu'?rnd(18,35):rnd(25,50));}
+  function walkerCount(){var n=0;plist.forEach(function(p){if(p.mode!=='seat')n++;});return n;}
+  function chooseType(p){
+    var opts=p.id==='arga'?[['meetS',0.25],['visit',0.25],['board',0.2],['cool',0.15],['meet',0.15]]:[['visit',0.3],['board',0.3],['cool',0.2],['meet',0.2]];
+    var r=Math.random(),a=0;
+    for(var i=0;i<opts.length;i++){a+=opts[i][1];if(r<=a)return opts[i][0];}
+    return opts[0][0];
+  }
+  function freeSlots(prefix,n){var f=[];for(var i=0;i<n;i++){if(!occ[prefix+i])f.push(i);}return f;}
+  function buildErrand(p,type){
+    var out=p.exit.slice(),act=null,key=null,visitee=null,f;
+    if(type==='board'){
+      f=freeSlots('b',3);if(!f.length)return null;
+      var bi=f[Math.floor(Math.random()*f.length)];
+      out.push({x:-11.6,z:LANE},{x:-11.6,z:BOARD_Z[bi]});key='b'+bi;
+      act={h:-Math.PI/2,dur:rnd(9,14),pose:'point',txt:'Membaca papan koordinasi',dest:'Menuju papan koordinasi',talk:false};
+    }else if(type==='meet'){
+      f=freeSlots('m',M_N.length);if(!f.length)return null;
+      var mi=f[Math.floor(Math.random()*f.length)],m=M_N[mi];
+      out.push({x:m.x,z:LANE});if(m.z!==LANE)out.push({x:m.x,z:m.z});
+      key='m'+mi;
+      act={h:Math.atan2(0-m.x,1.6-m.z),dur:rnd(10,16),pose:'talk',txt:'Berdiskusi di ruang rapat',dest:'Menuju ruang rapat',talk:true};
+    }else if(type==='meetS'){
+      if(!p.exitS)return null;
+      f=freeSlots('s',M_S.length);if(!f.length)return null;
+      var si=f[Math.floor(Math.random()*f.length)],ms=M_S[si];
+      out=p.exitS.slice();out.push({x:ms.x,z:ms.z});key='s'+si;
+      act={h:Math.atan2(0-ms.x,1.6-ms.z),dur:rnd(10,16),pose:'talk',txt:'Berdiskusi di ruang rapat',dest:'Menuju ruang rapat',talk:true};
+    }else if(type==='cool'){
+      f=freeSlots('c',2);if(!f.length)return null;
+      var ci=f[Math.floor(Math.random()*f.length)];
+      out.push({x:11.3,z:LANE},{x:11.3,z:COOL_Z[ci]});key='c'+ci;
+      act={h:Math.PI/2,dur:rnd(6,9),pose:'sip',txt:'Ambil minum di pantri',dest:'Menuju pantri',talk:false};
+    }else if(type==='visit'){
+      var cands=plist.filter(function(q){return q!==p&&q.mode==='seat'&&q.visited===0;});
+      if(!cands.length)return null;
+      var q=cands[Math.floor(Math.random()*cands.length)],h=Math.PI;
+      if(q.id==='aman'){out.push({x:-0.3,z:LANE},{x:-0.3,z:-6.2});}
+      else if(q.id==='arga'){out.push({x:-3.2,z:LANE},{x:-3.2,z:4.65},{x:-1.5,z:4.65});h=Math.PI/2;}
+      else{out.push({x:q.sx,z:LANE});}
+      visitee=q;
+      act={h:h,dur:rnd(8,13),pose:'talk',txt:'Berbincang dengan '+nameOf(q.id),dest:'Menemui '+nameOf(q.id),talk:true};
+      if(q.id==='aman'){act.txt='Berbincang dengan Aman';act.dest='Menemui Aman';}
+    }else return null;
+    return {out:out,act:act,key:key,visitee:visitee};
+  }
+  function startErrand(p){
+    if(walkerCount()>=3){p.timer=rnd(4,8);return;}
+    var e=buildErrand(p,chooseType(p));
+    if(!e){p.timer=rnd(5,10);return;}
+    p.path=e.out.map(cp);
+    p.retPath=e.out.slice(0,-1).reverse().map(cp);p.retPath.push({x:p.sx,z:p.sz});
+    p.act=e.act;p.occKey=e.key;p.visitee=e.visitee;
+    if(e.key)occ[e.key]=p.id;
+    if(p.visitee){p.visitee.visited++;p.visitee.visitor=p;}
+    p.tagLabel=e.act.dest;p.mode='standup';
+  }
+  function endAct(p){
+    if(p.occKey){delete occ[p.occKey];p.occKey=null;}
+    if(p.visitee){p.visitee.visited=Math.max(0,p.visitee.visited-1);if(p.visitee.visited===0)p.visitee.visitor=null;p.visitee=null;}
+    p.path=p.retPath.map(cp);p.after='sit';p.mode='walk';p.tagLabel='Kembali ke meja';
+  }
+  function stepPerson(p,dt){
+    if(p.mode==='seat'){
+      p.wantSit=true;
+      if(p.sit>0.97){p.timer-=dt;if(p.timer<=0){if(p.visited>0)p.timer=3;else startErrand(p);}}
+    }else if(p.mode==='standup'){
+      p.wantSit=false;
+      if(p.sit<0.03){p.mode='walk';p.after='act';}
+    }else if(p.mode==='walk'){
+      p.wantSit=false;
+      var w=p.path[0];
+      if(!w){
+        if(p.after==='act'){p.mode='act';p.actT=p.act.dur;}else{p.mode='sitdown';}
+      }else{
+        var dx=w.x-p.x,dz=w.z-p.z,d=Math.hypot(dx,dz);
+        if(d<0.06){p.path.shift();}
+        else{
+          var want=Math.atan2(dx,dz),df=angDiff(p.heading,want);
+          p.heading+=cl(df,-5*dt,5*dt);
+          var spd=Math.abs(df)>0.9?0.25:1.25,stp=Math.min(d,spd*dt);
+          p.x+=dx/d*stp;p.z+=dz/d*stp;p.phase+=stp*(Math.PI*2/1.3);
+        }
+      }
+    }else if(p.mode==='act'){
+      p.wantSit=false;
+      p.heading+=cl(angDiff(p.heading,p.act.h),-4*dt,4*dt);
+      p.actT-=dt;
+      if(p.actT<=0)endAct(p);
+    }else if(p.mode==='sitdown'){
+      p.wantSit=true;
+      p.heading+=cl(angDiff(p.heading,0),-4*dt,4*dt);
+      if(p.sit>0.97){p.mode='seat';p.heading=0;p.timer=nextDelay(p);}
+    }
+    p.sit+=cl((p.wantSit?1:0)-p.sit,-dt*2,dt*2);
+    var moving=p.mode==='walk'&&p.path.length>0;
+    p.walkAmt+=cl((moving?1:0)-p.walkAmt,-dt*6,dt*6);
+  }
+  function labelOf(p){
+    if(p.mode==='seat'){var st=statusFor(p);if(p.visitor)return 'Menerima kunjungan '+nameOf(p.visitor.id);return st==='bekerja'?'Bekerja di meja':(st==='menunggu'?'Menunggu keputusan CEO':'Siaga di meja');}
+    if(p.mode==='act')return p.act.txt;
+    if(p.mode==='sitdown')return 'Kembali ke meja';
+    return p.tagLabel||'Berdiri';
+  }
+  function choosePose(p,t){
+    if(p.mode==='walk')return 'walk';
+    if(p.mode==='standup'||p.mode==='sitdown')return 'rest';
+    if(p.mode==='act'){return (p.act.pose==='point'&&((t+p.idx*3)%12)>8)?'talk':p.act.pose;}
+    if(p.visitor)return 'talk';
+    var st=statusFor(p);
+    if(p.isCeo)return ((t+p.idx*5)%14)<9?'type':'chin';
+    if(st==='bekerja')return 'type';
+    if(st==='menunggu')return ((t+p.idx*4)%12)<6?'chin':'type';
+    return 'rest';
+  }
+  function armTarget(p,t,pose){
+    var ph0=p.idx*1.3,tt;
+    if(pose==='walk'){var sw=Math.sin(p.phase)*0.5;return [sw,-0.25,-sw,-0.25];}
+    if(pose==='type'){tt=t*11+ph0;return [-0.55+0.03*Math.sin(tt),-1.0+0.08*Math.sin(tt*1.3),-0.55+0.03*Math.sin(tt+2),-1.0+0.08*Math.sin(tt*1.1+1)];}
+    if(pose==='chin'){return [-0.55,-1.0,-0.95,-2.15+0.05*Math.sin(t*0.9+ph0)];}
+    if(pose==='talk'){return [-0.45+0.3*Math.sin(t*2.6+ph0),-1.1+0.35*Math.sin(t*3.3+ph0*2),-0.5+0.3*Math.sin(t*2.2+ph0+1.5),-1.2+0.35*Math.sin(t*2.9+ph0)];}
+    if(pose==='point'){return [-0.1,-0.3,-1.45+0.05*Math.sin(t*1.5+ph0),-0.15];}
+    if(pose==='sip'){return [-0.1,-0.3,-0.85,-1.95+0.1*Math.sin(t*0.8+ph0)];}
+    if(p.sit>0.5)return [-0.15,-0.7,-0.15,-0.7];
+    var br=0.02*Math.sin(t*1.6+ph0);return [0.05+br,-0.12,0.05-br,-0.12];
+  }
+  function poseFigure(p,dt,t){
+    var s=p.sit,w=p.walkAmt,ph=p.phase,k=dt>0?1-Math.exp(-9*dt):1;
+    var A=0.55*w;
+    var lt=-Math.sin(ph)*A,rt=Math.sin(ph)*A;
+    var lk=w*(0.12+0.7*Math.max(0,Math.cos(ph))),rk=w*(0.12+0.7*Math.max(0,-Math.cos(ph)));
+    p.legL.th.rotation.x=lerp(lt,-1.5708,s);p.legR.th.rotation.x=lerp(rt,-1.5708,s);
+    p.legL.kn.rotation.x=lerp(lk,1.5708,s);p.legR.kn.rotation.x=lerp(rk,1.5708,s);
+    var hy=lerp(HIP_STAND+w*0.022*Math.cos(2*ph),HIP_SIT,s);
+    p.hips.position.y=hy;p.hips.rotation.z=w*0.04*Math.sin(ph);
+    var pose=choosePose(p,t);p.pose=pose;
+    var tg=armTarget(p,t,pose);
+    for(var i=0;i<4;i++)p.arm[i]+=(tg[i]-p.arm[i])*k;
+    p.armL.sh.rotation.x=p.arm[0];p.armL.el.rotation.x=p.arm[1];
+    p.armR.sh.rotation.x=p.arm[2];p.armR.el.rotation.x=p.arm[3];
+    p.armL.sh.rotation.z=-0.07;p.armR.sh.rotation.z=0.07;
+    var lean=s>0.5?(pose==='type'?0.18:(pose==='chin'?0.1:0.03)):0.04*w;
+    p.torso.rotation.x+=(lean-p.torso.rotation.x)*k;
+    var ph0=p.idx*1.3,yaw=0,pitch=0;
+    if(p.mode==='seat'){
+      if(p.visitor){yaw=cl(angDiff(p.heading,Math.atan2(p.visitor.x-p.x,p.visitor.z-p.z)),-1.0,1.0);pitch=0.04*Math.sin(t*3+ph0);}
+      else if(pose==='type'){pitch=0.12;yaw=0.18*Math.sin(t*0.7+ph0);}
+      else if(pose==='chin'){pitch=0.05;yaw=0.5*Math.sin(t*0.35+ph0);}
+      else{pitch=-0.05;yaw=0.8*Math.sin(t*0.45+ph0);}
+    }else if(p.mode==='act'){
+      if(pose==='talk'){yaw=0.3*Math.sin(t*0.9+ph0);pitch=0.08*Math.sin(t*3+ph0);}
+      else{yaw=0.15*Math.sin(t*0.6+ph0);pitch=0.08;}
+    }
+    p.hy+=(yaw-p.hy)*k;p.hp+=(pitch-p.hp)*k;
+    p.head.rotation.y=p.hy;p.head.rotation.x=p.hp;
+    p.ring.position.y=hy+1.18;p.lab.position.y=hy+1.62;
+    var talking=(p.mode==='act'&&p.act.talk)||(p.mode==='seat'&&!!p.visitor);
+    p.bub.visible=talking&&(Math.floor(t*1.6+p.idx)%3!==0);
+    p.bub.position.set(0.3,hy+2.05,0);
+  }
+  function updatePeople(dt,t,still){
+    var i,j,a,b;
+    if(!still){for(i=0;i<plist.length;i++)stepPerson(plist[i],dt);}
+    for(i=0;i<plist.length;i++){
+      a=plist[i];if(a.mode!=='walk')continue;
+      for(j=0;j<plist.length;j++){
+        b=plist[j];if(b===a||b.mode==='seat'||b.mode==='sitdown'||b.mode==='standup')continue;
+        var dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);
+        if(d>0.001&&d<0.5){var push=(0.5-d)*dt*1.5;a.x+=dx/d*push;a.z+=dz/d*push;}
+      }
+    }
+    for(i=0;i<plist.length;i++){
+      a=plist[i];
+      a.group.position.set(a.x,0,a.z);a.group.rotation.y=a.heading;
+      a.label=labelOf(a);
+      poseFigure(a,dt,t);
+    }
+  }
+
+  /* kamera */
+  var cur=Object.assign({},PRESETS.all),goal=Object.assign({},PRESETS.all);
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function place(){
+    var sp=Math.sin(cur.pol);
+    camera.position.set(cur.tx+cur.r*sp*Math.sin(cur.az),cur.ty+cur.r*Math.cos(cur.pol),cur.tz+cur.r*sp*Math.cos(cur.az));
+    camera.lookAt(cur.tx,cur.ty,cur.tz);
+  }
+  var ptrs=new Map(),downPos=null,moved=false,pinch0=0;
+  function pdist(){var a=Array.from(ptrs.values());return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;}
+  el.addEventListener('pointerdown',function(e){
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){downPos={x:e.clientX,y:e.clientY};moved=false;}
+    if(ptrs.size===2){pinch0=pdist();moved=true;}
+  });
+  el.addEventListener('pointermove',function(e){
+    var p=ptrs.get(e.pointerId);if(!p)return;
+    var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(ptrs.size===1){
+      if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>5)moved=true;
+      if(moved){goal.az-=dx*0.006;goal.pol=clamp(goal.pol-dy*0.005,0.25,1.45);cur.az=goal.az;cur.pol=goal.pol;}
+    }else if(ptrs.size===2){
+      var d=pdist();goal.r=clamp(goal.r*(pinch0/d),7,34);pinch0=d;
+    }
+  });
+  function up(e){
+    ptrs.delete(e.pointerId);
+    if(ptrs.size===0){
+      if(!moved&&downPos&&e.type==='pointerup')doPick(e);
+      downPos=null;
+    }
+  }
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',function(e){e.preventDefault();goal.r=clamp(goal.r*(1+e.deltaY*0.001),7,34);},{passive:false});
+  var ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+  function doPick(e){
+    var r=el.getBoundingClientRect();
+    ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc,camera);
+    var hit=ray.intersectObjects(pick,false)[0];
+    if(hit&&hit.object.userData.pid)selectPerson(hit.object.userData.pid,false);
+  }
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var o={renderer:renderer,people:people,goal:goal,selected:null,follow:null,lastSel:0,running:false,t:0,last:0,boardCtx:bc.getContext('2d'),boardTex:bt};
+  o.resize=function(){
+    var w=holder.clientWidth||300,h=holder.clientHeight||300;
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  };
+  o.loop=function(now){
+    if(!o.running)return;
+    if(document.hidden){o.last=now;requestAnimationFrame(o.loop);return;}
+    var dt=Math.min((now-o.last)/1000,0.05);o.last=now;o.t+=dt;
+    if(o.follow&&people[o.follow]){var fp=people[o.follow].group.position;goal.tx=fp.x;goal.ty=1.1;goal.tz=fp.z+0.4;}
+    var k=1-Math.pow(0.002,dt);
+    ['tx','ty','tz','r','az','pol'].forEach(function(p){cur[p]+=(goal[p]-cur[p])*k;});
+    place();
+    updatePeople(reduce?0:dt,reduce?0:o.t,reduce);
+    plist.forEach(function(p){
+      var pulse=(!reduce&&!p.isCeo&&p.mode==='seat'&&statusOf(p.id)==='menunggu')?1+Math.sin(o.t*5)*0.12:1;
+      p.ring.scale.setScalar(((o.selected===p.id)?1.6:1)*pulse);
+    });
+    if(o.selected&&now-o.lastSel>500){o.lastSel=now;var se=$('#selact');if(se&&people[o.selected])se.textContent=people[o.selected].label;}
+    renderer.render(scene,camera);
+    requestAnimationFrame(o.loop);
+  };
+  if(window.ResizeObserver){new ResizeObserver(function(){o.resize();}).observe(holder);}
+  window.addEventListener('resize',function(){o.resize();});
+  S=o;
+  place();
+  drawBoard();
+  STAFF.forEach(function(s){people[s.id].ringMat.color.setHex(RING[statusOf(s.id)]);});
+  return o;
+}
+
+/* ---------------- Mulai ---------------- */
+renderAll();
+route();
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
