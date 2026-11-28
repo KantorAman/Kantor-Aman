@@ -125,17 +125,31 @@ input[type=text],select{font:inherit;color:var(--fg);background:var(--surface);b
 .tcard .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .tag{padding:1px 7px;border-radius:5px;background:var(--surface2);font-size:11px}
 .tag.hi{background:var(--warn-bg);color:var(--warn)}
+.form label.wide{grid-column:1/-1}
+textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%;min-height:64px;resize:vertical;box-sizing:border-box}
+input[type=password]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%;box-sizing:border-box}
+.aiset{margin-bottom:16px}
+.aiset summary{cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.aiset .st{font-weight:500;font-size:12px;color:var(--muted)}
+.aiset .st.on{color:var(--st-work)}
+.aiset .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.aiset label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.aiset .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.aiset p{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.res{font-size:12.5px}
+.res summary{cursor:pointer;color:var(--accent);font-weight:500}
+.res pre{margin:6px 0;background:var(--surface2);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto}
 @media (max-width:820px){
+  .aiset .grid2{grid-template-columns:minmax(0,1fr)}
   .cols{grid-template-columns:minmax(0,1fr)}
   .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .form label:first-child{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-
-
 </head>
 <body>
+
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -171,7 +185,7 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
               <li><b>1</b><span>Agen trading hanya membaca data. Tidak ada akses eksekusi order atau ubah parameter EA.</span></li>
               <li><b>2</b><span>Email, posting konten, dan pembayaran selalu lewat persetujuan CEO.</span></li>
               <li><b>3</b><span>Semua aksi tercatat di log aktivitas.</span></li>
-              <li><b>4</b><span>Kata sandi, token, dan data akun tidak disimpan di kantor ini.</span></li>
+              <li><b>4</b><span>Kata sandi dan data akun tidak disimpan. Kunci Gemini hanya tersimpan di HP ini.</span></li>
             </ul>
           </div>
         </div>
@@ -202,12 +216,24 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 
     <section id="v-tugas" hidden>
       <div class="sec-head"><div><h2>Papan tugas</h2><p>Beri tugas ke karyawan dan pantau alurnya sampai selesai.</p></div></div>
+      <details class="card aiset" id="ai-set">
+        <summary>Sambungkan Gemini <span class="st" id="ai-state">belum tersambung</span></summary>
+        <div class="grid2">
+          <label>Kunci API Gemini<input type="password" id="ai-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kunci di sini"></label>
+          <label>Model<input type="text" id="ai-model" list="ai-models" autocapitalize="off" spellcheck="false" placeholder="gemini-flash-latest"></label>
+        </div>
+        <datalist id="ai-models"><option value="gemini-flash-latest"><option value="gemini-flash-lite-latest"><option value="gemini-3.5-flash"><option value="gemini-3.5-flash-lite"></datalist>
+        <div class="row2"><button class="btn primary" id="ai-save" type="button">Simpan</button><button class="btn" id="ai-clear" type="button">Hapus kunci</button><span class="st" id="ai-msg" role="status"></span></div>
+        <p>Kunci gratis dibuat di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Kunci hanya disimpan di HP ini dan hanya dikirim ke Google Gemini. Hasil karyawan selalu berupa draf yang menunggu persetujuan Anda.</p>
+      </details>
       <form class="form" id="taskform" autocomplete="off">
         <label>Tugas<input type="text" id="task-title" maxlength="120" placeholder="Contoh: Rangkum email pemasok hari ini" required></label>
         <label>Penanggung jawab<select id="task-owner"></select></label>
         <label>Prioritas<select id="task-prio"><option value="tinggi">Tinggi</option><option value="sedang" selected>Sedang</option><option value="rendah">Rendah</option></select></label>
         <label class="inline"><input type="checkbox" id="task-ceo"> Perlu persetujuan CEO</label>
-        <button class="btn primary" type="submit">Tambah tugas</button>
+        <label class="wide">Data tambahan (opsional)<textarea id="task-data" maxlength="12000" placeholder="Tempel teks email, potongan log EA, draf artikel, dan sebagainya"></textarea></label>
+        <button class="btn" type="submit" id="task-add">Tambah tugas</button>
+        <button class="btn primary" type="submit" id="task-run">Tambah dan jalankan AI</button>
       </form>
       <div class="board" id="board"></div>
     </section>
@@ -326,8 +352,11 @@ function avatar(s,cls){return '<span class="av '+(cls||'')+'" style="--c:'+s.war
 function fmtTime(ms){try{return new Date(ms).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace(':','.');}catch(e){return '';}}
 
 /* ---------------- Aksi tugas ---------------- */
+var BUSY={},OPEN={};
 function act(id,a){
   var t=state.tasks.filter(function(x){return x.id===id;})[0];
+  if(a==='ai'){runTask(id);return;}
+  if(a==='salin'){copyResult(t,document.querySelector('[data-act="salin"][data-id="'+id+'"]'));return;}
   if(a==='hapus'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});save();renderAll();return;}
   if(!t)return;
   var who=nm(t.owner);
@@ -409,14 +438,16 @@ function openProfile(id){
 function taskCard(t){
   var s=staffById[t.owner]||STAFF[0];
   var btns='';
-  if(t.col==='antre')btns='<button class="btn small primary" data-act="mulai" data-id="'+t.id+'" type="button">Mulai</button>';
-  else if(t.col==='berjalan')btns=t.ceo?'<button class="btn small primary" data-act="ajukan" data-id="'+t.id+'" type="button">Ajukan ke CEO</button>':'<button class="btn small primary" data-act="selesai" data-id="'+t.id+'" type="button">Selesai</button>';
+  var ai=BUSY[t.id]?'<button class="btn small" type="button" disabled>'+esc(s.nama)+' bekerja...</button>':'<button class="btn small primary" data-act="ai" data-id="'+t.id+'" type="button">Jalankan AI</button>';
+  if(t.col==='antre')btns=ai+'<button class="btn small" data-act="mulai" data-id="'+t.id+'" type="button">Mulai</button>';
+  else if(t.col==='berjalan')btns=(BUSY[t.id]?ai:'')+(t.ceo?'<button class="btn small primary" data-act="ajukan" data-id="'+t.id+'" type="button">Ajukan ke CEO</button>':'<button class="btn small primary" data-act="selesai" data-id="'+t.id+'" type="button">Selesai</button>');
   else if(t.col==='menunggu')btns='<button class="btn small primary" data-act="setuju" data-id="'+t.id+'" type="button">Setujui</button><button class="btn small" data-act="tolak" data-id="'+t.id+'" type="button">Tolak</button>';
   else btns='<button class="btn small" data-act="buka" data-id="'+t.id+'" type="button">Buka lagi</button>';
   btns+='<button class="btn small" data-act="hapus" data-id="'+t.id+'" type="button" aria-label="Hapus tugas">Hapus</button>';
   return '<div class="tcard"><div class="t">'+esc(t.title)+'</div>'+
     '<div class="m">'+avatar(s,'sm')+'<span>'+esc(s.nama)+'</span><span class="tag'+(t.prio==='tinggi'?' hi':'')+'">'+esc(t.prio)+'</span>'+(t.ceo?'<span class="tag">perlu CEO</span>':'')+'</div>'+
     (t.note?'<div class="m">'+esc(t.note)+'</div>':'')+
+    (t.result?'<details class="res" data-rid="'+t.id+'"'+(OPEN[t.id]?' open':'')+'><summary>Lihat draf</summary><pre>'+esc(t.result)+'</pre><button class="btn small" data-act="salin" data-id="'+t.id+'" type="button">Salin draf</button></details>':'')+
     '<div class="btns">'+btns+'</div></div>';
 }
 function renderBoard(){
@@ -425,6 +456,80 @@ function renderBoard(){
     return '<div class="col"><h3>'+c[1]+'<span>'+items.length+'</span></h3>'+(items.length?items.map(taskCard).join(''):'<p class="empty">Kosong</p>')+'</div>';
   }).join('');
 }
+/* ---------------- Gemini ---------------- */
+var AIKEY='kantor-aman-gemini';
+function getCfg(){
+  try{var c=JSON.parse(localStorage.getItem(AIKEY)||'{}');return {key:c.key||'',model:c.model||'gemini-flash-latest'};}catch(e){return {key:'',model:'gemini-flash-latest'};}
+}
+function setCfg(c){try{localStorage.setItem(AIKEY,JSON.stringify(c));return true;}catch(e){return false;}}
+function renderAI(){
+  var c=getCfg();var st=$('#ai-state');
+  st.textContent=c.key?'tersambung ('+c.model+')':'belum tersambung';
+  st.className='st'+(c.key?' on':'');
+  $('#ai-model').value=c.model;
+}
+function aiMsg(t){var m=$('#ai-msg');m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent='';},3000);}
+function errText(code){
+  if(code===400)return 'Permintaan ditolak. Cek nama model di pengaturan.';
+  if(code===401||code===403)return 'Kunci API ditolak. Periksa atau ganti kunci.';
+  if(code===404)return 'Model tidak ditemukan. Ganti nama model.';
+  if(code===429)return 'Kuota gratis habis atau terlalu cepat. Coba lagi nanti.';
+  return 'Server Gemini sedang sibuk. Coba lagi sebentar lagi.';
+}
+function askGemini(cfg,system,text){
+  var url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.model)+':generateContent';
+  var body=JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:text}]}]});
+  function attempt(i){
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:body}).then(function(r){
+      if(r.ok)return r.json().then(function(d){
+        var p=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts;
+        var out=p&&p.map(function(x){return x.text||'';}).join('').trim();
+        if(!out)throw new Error('Gemini tidak memberi jawaban. Coba ubah tugasnya.');
+        return out;
+      });
+      if((r.status===429||r.status===500||r.status===503)&&i<2)return new Promise(function(ok){setTimeout(ok,4000*(i+1));}).then(function(){return attempt(i+1);});
+      throw new Error(errText(r.status)+' (HTTP '+r.status+')');
+    },function(){
+      throw new Error('Tidak bisa terhubung ke Gemini. Cek internet. Fitur ini berjalan di aplikasi terpasang, bukan di pratinjau.');
+    });
+  }
+  return attempt(0);
+}
+function runTask(id){
+  var t=state.tasks.filter(function(x){return x.id===id;})[0];
+  if(!t||BUSY[id])return;
+  var cfg=getCfg();
+  if(!cfg.key){t.note='Isi kunci Gemini dulu di bagian Sambungkan Gemini.';save();renderBoard();var d=$('#ai-set');d.open=true;d.scrollIntoView({block:'center'});return;}
+  var s=staffById[t.owner]||STAFF[0];
+  BUSY[id]=1;t.col='berjalan';t.note='';
+  addLog(s.nama+' mulai mengerjakan dengan AI: '+t.title);
+  renderAll();
+  var sys=s.prompt+'\nSemua keluaranmu hanya DRAF yang menunggu persetujuan Aman (CEO). Jangan mengaku sudah mengirim, memposting, atau membayar apa pun.';
+  askGemini(cfg,sys,'TUGAS DARI CEO:\n'+t.title+(t.data?'\n\nDATA:\n'+t.data:'')).then(function(out){
+    delete BUSY[id];t.result=out;t.col='menunggu';t.ceo=true;t.note='';
+    addLog(s.nama+' menyelesaikan draf, menunggu persetujuan Aman: '+t.title);
+    OPEN[id]=true;save();renderAll();
+  },function(err){
+    delete BUSY[id];t.col='antre';t.note='Gagal: '+err.message;
+    addLog(s.nama+' gagal mengerjakan: '+t.title);
+    save();renderAll();
+  });
+}
+function copyResult(t,btn){
+  if(!t||!t.result)return;
+  var done=function(m){if(btn){btn.textContent=m;setTimeout(function(){btn.textContent='Salin draf';},2000);}};
+  try{navigator.clipboard.writeText(t.result).then(function(){done('Tersalin');},function(){done('Tekan lama teks untuk menyalin');});}catch(e){done('Tekan lama teks untuk menyalin');}
+}
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-rid'))OPEN[d.getAttribute('data-rid')]=d.open;},true);
+$('#ai-save').addEventListener('click',function(){
+  var k=$('#ai-key').value.trim(),m=$('#ai-model').value.trim()||'gemini-flash-latest',c=getCfg();
+  if(!k&&!c.key){aiMsg('Tempel kunci dulu.');return;}
+  if(setCfg({key:k||c.key,model:m})){$('#ai-key').value='';aiMsg('Tersimpan.');}else aiMsg('Gagal menyimpan di browser ini.');
+  renderAI();
+});
+$('#ai-clear').addEventListener('click',function(){setCfg({key:'',model:getCfg().model});$('#ai-key').value='';aiMsg('Kunci dihapus.');renderAI();});
+renderAI();
+
 function renderAll(){renderDash();renderStaff();renderBoard();refreshScene();}
 
 /* ---------------- Routing ---------------- */
@@ -463,10 +568,12 @@ $('#taskform').addEventListener('submit',function(e){
   e.preventDefault();
   var title=$('#task-title').value.trim();if(!title)return;
   var owner=$('#task-owner').value;
-  state.tasks.unshift({id:'t'+(state.nextId++),title:title,owner:owner,prio:$('#task-prio').value,col:'antre',ceo:$('#task-ceo').checked,note:''});
+  var nid='t'+(state.nextId++);
+  state.tasks.unshift({id:nid,title:title,owner:owner,prio:$('#task-prio').value,col:'antre',ceo:$('#task-ceo').checked,note:'',data:$('#task-data').value.trim()});
   addLog('Aman memberi tugas ke '+nm(owner)+': '+title);
-  $('#task-title').value='';$('#task-ceo').checked=false;
+  $('#task-title').value='';$('#task-ceo').checked=false;$('#task-data').value='';
   save();renderAll();
+  if(e.submitter&&e.submitter.id==='task-run')runTask(nid);
 });
 $('#task-owner').innerHTML=STAFF.map(function(s){return '<option value="'+s.id+'">'+esc(s.nama)+' ('+esc(s.peran)+')</option>';}).join('');
 var resetTimer=null;
