@@ -283,12 +283,12 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <h3>Tim Konten</h3>
         <p class="sub">Sekar menulis, Dimas memeriksa fakta, Nadia menyusun jadwal dan checklist unggah.</p>
         <div class="grid2"><label>Jenis konten<select id="rk-jenis"><option value="campuran">Motivasi + kartun edukasi (bergantian)</option><option value="motivasi">Motivasi harian</option><option value="kartun">Kartun edukasi anak</option></select></label><label>Topik hari ini (kosongkan agar dipilih otomatis)<input type="text" id="rk-topic" maxlength="160" placeholder="Contoh: kenapa langit biru, atau bangkit setelah gagal"></label></div>
-        <div class="chips" style="margin-top:10px"><label class="chip"><input type="checkbox" id="rk-yt" checked> YouTube</label><label class="chip"><input type="checkbox" id="rk-tt" checked> TikTok</label><label class="chip"><input type="checkbox" id="rk-ig" checked> Instagram</label><label class="chip"><input type="checkbox" id="rk-x"> X</label><label class="chip"><input type="checkbox" id="rk-fb"> Facebook</label></div>
+        <div class="chips" style="margin-top:10px"><label class="chip"><input type="checkbox" id="rk-yt" checked> YouTube</label><label class="chip"><input type="checkbox" id="rk-tt" checked> TikTok</label><label class="chip"><input type="checkbox" id="rk-ig" checked> Instagram</label><label class="chip"><input type="checkbox" id="rk-x" checked> X (Twitter)</label><label class="chip"><input type="checkbox" id="rk-fb" checked> Facebook</label><label class="chip"><input type="checkbox" id="rk-pi" checked> Pinterest</label></div>
         <input type="hidden" id="rk-niche" value="">
         <div class="row2"><button class="btn primary" id="rk-run" type="button">Buat paket konten hari ini</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rk-auto"> Otomatis sekali sehari saat aplikasi dibuka (setelah 05.00)</label></div>
         <span class="st" id="rk-msg" role="status" style="display:block;margin-top:8px"></span>
         <div id="rk-out" style="margin-top:12px"></div>
-        <p class="note">Hasilnya naskah, judul, deskripsi, tag, caption, jadwal, dan checklist yang siap Anda salin. Video tetap Anda rekam atau edit sendiri (misalnya di CapCut) memakai skrip dan daftar adegannya.</p>
+        <p class="note">Hasilnya naskah, judul, deskripsi, tag, caption, jadwal, dan checklist yang siap Anda salin. Videonya dibuat di Studio Video di bawah: pilih skrip platform lalu tekan Buat video.</p>
       </div>
 
       <div class="card" id="vd-card" style="margin-top:16px">
@@ -1892,7 +1892,7 @@ function runTrading(){
   });
 }
 /* ---- pipeline konten ---- */
-var PLAT=[['yt','YouTube'],['tt','TikTok'],['ig','Instagram'],['x','X (Twitter)'],['fb','Facebook']];
+var PLAT=[['yt','YouTube'],['tt','TikTok'],['ig','Instagram'],['x','X (Twitter)'],['fb','Facebook'],['pi','Pinterest']];
 function runKonten(){
   if(RT.kBusy)return;
   var cfg=getCfg();
@@ -1904,8 +1904,8 @@ function runKonten(){
   var niche=JN[jenis]||JN.campuran;
   RT.kBusy=true;rMsg('k','Tim Konten mulai bekerja...');renderRutin();
   var tS=mkTask('Paket konten harian: draf '+pls.join(', '),'sekar','sedang');addLog('Sekar mulai membuat paket konten harian');renderAll();
-  var heads=pls.map(function(p){return '## '+(p==='X (Twitter)'?'X':p.toUpperCase());}).join(', ');
-  var sysS='Kamu Sekar, penulis konten. Kamu menulis draf, bukan menayangkan.\nBuat paket konten HARIAN yang siap diunggah untuk platform: '+pls.join(', ')+'. Jenis konten: '+niche+'. Gunakan pencarian web hanya untuk memastikan fakta dan sebutkan sumbernya.\nFormat WAJIB: setiap platform diawali judul "## NAMA" dengan nama: '+heads+'. Tutup dengan "## CATATAN SUMBER".\nIsi per platform:\n- YouTube: judul (maks 70 karakter), deskripsi lengkap dengan hashtag, 10 tag, teks thumbnail (maks 5 kata), skrip video pendek 45-60 detik per adegan (waktu, narasi voice-over, visual atau B-roll, teks layar) dan ajakan bertindak.\n- TikTok: hook 3 detik, skrip 30-45 detik per adegan, caption, 5 hashtag, saran suara bebas hak cipta.\n- Instagram: caption Reels, outline carousel 5 slide (teks tiap slide), hashtag.\n- X: utas 3-4 cuitan maks 270 karakter.\n- Facebook: teks posting singkat dan ajakan diskusi.\nAturan: bahasa Indonesia santai namun akurat; kalimat motivasi harus ORISINAL dan jangan menempelkan kutipan palsu ke tokoh nyata; jangan menjanjikan hasil instan atau klaim medis; konten anak harus aman, ramah, tanpa kekerasan, dengan fakta yang benar dan contoh sederhana; untuk kartun tulis dialog bergantian Kiko dan Lena per adegan; jangan menyalin teks sumber; tidak menyebut data yang tidak kamu temukan.';
+  var heads=pls.map(function(p){return '## '+p.toUpperCase();}).join(', ');
+  var sysS='Kamu Sekar, penulis konten. Kamu menulis draf, bukan menayangkan.\nBuat paket konten HARIAN yang siap diunggah untuk platform: '+pls.join(', ')+'. Jenis konten: '+niche+'. Gunakan pencarian web hanya untuk memastikan fakta dan sebutkan sumbernya.\nFormat WAJIB: setiap platform diawali judul "## NAMA" dengan nama: '+heads+'. Tutup dengan "## CATATAN SUMBER".\nIsi per platform:\n- YouTube: judul (maks 70 karakter), deskripsi lengkap dengan hashtag, 10 tag, teks thumbnail (maks 5 kata), skrip video pendek 45-60 detik per adegan (waktu, narasi voice-over, visual atau B-roll, teks layar) dan ajakan bertindak.\n- TikTok: hook 3 detik, skrip 30-45 detik per adegan, caption, 5 hashtag, saran suara bebas hak cipta.\n- Instagram: caption Reels, outline carousel 5 slide (teks tiap slide), hashtag.\n- X (TWITTER): utas 3-4 cuitan maks 270 karakter, plus skrip video pendek 20-40 detik per adegan (narasi dan teks layar).\n- FACEBOOK: teks posting singkat, ajakan diskusi, plus skrip Reels 30-45 detik per adegan (narasi dan teks layar).\n- PINTEREST: judul pin (maks 100 karakter), deskripsi, 5 hashtag, teks di atas gambar, plus skrip video pin 20-30 detik per adegan (narasi dan teks layar).\nAturan: bahasa Indonesia santai namun akurat; kalimat motivasi harus ORISINAL dan jangan menempelkan kutipan palsu ke tokoh nyata; jangan menjanjikan hasil instan atau klaim medis; konten anak harus aman, ramah, tanpa kekerasan, dengan fakta yang benar dan contoh sederhana; untuk kartun tulis dialog bergantian Kiko dan Lena per adegan; jangan menyalin teks sumber; tidak menyebut data yang tidak kamu temukan.';
   askGemini(cfg,sysS,'Sekarang: '+now+'\nNiche: '+niche+'\nTopik hari ini: '+(topic||'pilih sendiri topik paling menarik hari ini')+ctx,true).then(function(draft){
     finTask(tS,draft,false,'dimas');
     var tD=mkTask('Cek fakta dan rapikan paket konten','dimas','sedang');renderAll();
@@ -2166,14 +2166,14 @@ function makeVideo(plan,opts,onProg){
 }
 function vdSources(){
   var R=getR();if(!R.pkg)return [];
-  return splitSections(R.pkg).filter(function(s){return /TIKTOK|YOUTUBE|INSTAGRAM/i.test(s.h);});
+  return splitSections(R.pkg).filter(function(s){return /TIKTOK|YOUTUBE|INSTAGRAM|FACEBOOK|PINTEREST|TWITTER/i.test(s.h);});
 }
 function vdMsg(t,p){var m=$('#vd-msg');if(m)m.textContent=t;var b=$('#vd-bar');if(b){b.style.width=(p>0?Math.round(p*100):0)+'%';b.parentNode.hidden=!(p>0);}}
 function runVideo(){
   if(VD.busy)return;
   var cfg=getCfg();if(!cfg.key){vdMsg('Isi kunci Gemini dulu di Papan tugas.',0);return;}
   var srcs=vdSources(),ix=+($('#vd-src').value||0),src=srcs[ix];
-  if(!src){vdMsg('Buat paket konten dulu (ada skrip YouTube/TikTok/Instagram).',0);return;}
+  if(!src){vdMsg('Buat paket konten dulu (ada skrip YouTube/TikTok/Instagram/Facebook/X/Pinterest).',0);return;}
   var opts={channel:($('#vd-chan').value.trim()||'Kantor Aman').slice(0,28),voice:$('#vd-voice').value,ttsModel:($('#vd-tts').value.trim()||'gemini-2.5-flash-preview-tts'),music:$('#vd-music').checked,foot:($('#vd-foot').value.trim()||'').slice(0,48),sub:true};
   var R=getR();R.vd={chan:opts.channel,voice:opts.voice,tts:opts.ttsModel,music:opts.music,foot:opts.foot};putR(R);
   VD.busy=true;$('#vd-run').disabled=true;$('#vd-out').innerHTML='';
