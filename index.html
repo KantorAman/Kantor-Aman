@@ -571,8 +571,9 @@ function askGemini(cfg,system,text,search){
           if(nm2.length)out+='\n\nSumber pencarian: '+nm2.slice(0,8).join(', ');}catch(e){}
         return out;
       });
-      if((r.status===429||r.status===500||r.status===503)&&i<2)return new Promise(function(ok){setTimeout(ok,4000*(i+1));}).then(function(){return attempt(i+1);});
-      if(search&&r.status===400)return askGemini(cfg,system,text,false).then(function(o){return o+'\n\n(Catatan: pencarian web tidak tersedia untuk model ini. Isi berasal dari pengetahuan model dan bisa tidak terbaru.)';});
+      if(((r.status===429&&cfg.model.indexOf('lite')>=0)||r.status===500||r.status===503)&&i<2)return new Promise(function(ok){setTimeout(ok,4000*(i+1));}).then(function(){return attempt(i+1);});
+      if(search&&(r.status===400||r.status===429))return askGemini(cfg,system,text,false).then(function(o){return o+'\n\n(Catatan: pencarian web tidak tersedia atau kuotanya habis. Isi berasal dari pengetahuan model dan bisa tidak terbaru.)';});
+      if(r.status===429&&cfg.model.indexOf('lite')<0)return askGemini({key:cfg.key,model:'gemini-flash-lite-latest'},system,text,false).then(function(o){return o+'\n\n(Catatan: kuota model utama habis, memakai gemini-flash-lite-latest.)';});
       return r.text().then(function(tx){
         var m='';try{m=JSON.parse(tx).error.message||'';}catch(e){}
         throw new Error(errText(r.status)+' (HTTP '+r.status+(m?': '+m.slice(0,160):'')+')');
@@ -1971,6 +1972,7 @@ function askJSON(cfg,system,text){
         return JSON.parse(tx);
       });
       if((r.status===429||r.status===500||r.status===503)&&i<2)return new Promise(function(ok){setTimeout(ok,4000*(i+1));}).then(function(){return attempt(i+1);});
+      if(r.status===429&&cfg.model.indexOf('lite')<0)return askJSON({key:cfg.key,model:'gemini-flash-lite-latest'},system,text);
       throw new Error(errText(r.status)+' (HTTP '+r.status+')');
     },function(){throw new Error('Tidak bisa terhubung ke Gemini.');});
   }
