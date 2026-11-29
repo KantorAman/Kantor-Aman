@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d7a69">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Kantor Aman</title>
+<meta name="theme-color" content="#0d7a69">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -154,11 +156,32 @@ input[type=password]{font:inherit;color:var(--fg);background:var(--surface);bord
 .sig{font-weight:700}
 .rpre{margin:6px 0;background:var(--surface2);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto}
 #v-rutinitas h4{margin:0 0 4px;font:600 12px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tk-ban{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:50;width:min(520px,calc(100% - 32px));background:var(--accent);color:var(--accent-fg);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:8px;align-items:flex-start}
+.tk-ban div{flex:1;min-width:0}
+.tk-ban b{display:block}
+.tk-ban button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;padding:2px 9px;cursor:pointer;flex:none}
+.tkt{border:2px solid var(--accent);border-radius:10px;padding:14px;background:var(--surface)}
+.tkt.sell{border-color:#c2410c}
+.tkt .dir{font:700 24px var(--font-head);letter-spacing:-.01em}
+.tkt .warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+.tkt ol{margin:10px 0 0;padding-left:20px;list-style:decimal}
+.tkt ol li{padding:2px 0}
+.tkt .kv .btn{margin-top:4px}
+#v-rutinitas input[type=datetime-local]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%;box-sizing:border-box}
+.jrow{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.jrow .t{font-weight:600}
+.jrow .m{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.jrow .rs{font-weight:600;font-variant-numeric:tabular-nums}
+.pos{color:var(--st-work)}.neg{color:var(--warn)}
+.jform{background:var(--surface2);border-radius:8px;padding:10px;margin-top:6px}
+.jform .grid2{margin-top:0}
+.jgrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.jgrp li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.jgrp li:last-child{border-bottom:0}
+.jgrp li span:last-child{color:var(--muted);text-align:right}
+.jgrp li span.pos{color:var(--st-work)}.jgrp li span.neg{color:var(--warn)}
 #v-rutinitas input[type=text]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%;box-sizing:border-box}
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-</head>
-<body>
-
+</style>
 
 <div class="wrap">
   <header class="top">
@@ -262,7 +285,7 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     </section>
 
     <section id="v-rutinitas" hidden>
-      <div class="sec-head"><div><h2>Rutinitas harian</h2><p>Tim Trading menyiapkan rencana scalping dari berita dan data harga. Tim Konten menyiapkan paket unggah. Semuanya berupa draf untuk Anda review, tidak ada order atau posting otomatis.</p></div></div>
+      <div class="sec-head"><div><h2>Rutinitas harian</h2><p>Tim Trading menyiapkan rencana scalping dari berita dan data harga. Tim Konten menyiapkan paket unggah. Semuanya berupa draf untuk Anda review, tidak ada order atau posting otomatis. Mode sekali ketuk menyiapkan tiket order; Anda sendiri yang memasangnya di MT5.</p></div></div>
       <details class="card aiset" id="td-set">
         <summary>Data harga Twelve Data <span class="st" id="td-state">belum tersambung</span></summary>
         <div class="grid2"><label>Kunci API Twelve Data<input type="password" id="td-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kunci di sini"></label></div>
@@ -277,7 +300,199 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <div id="rt-live-box" style="margin-top:12px"></div>
         <div class="row2"><button class="btn primary" id="rt-run" type="button">Jalankan sesi trading</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rt-auto"> Jalankan otomatis sekali sehari saat aplikasi dibuka (setelah 06.00)</label></div>
         <span class="st" id="rt-msg" role="status" style="display:block;margin-top:8px"></span>
+        <details class="aiset" id="tk-set" style="margin-top:14px">
+          <summary>Mode sekali ketuk <span class="st" id="tk-state"></span></summary>
+          <div class="grid2"><label>Ekuitas akun MT5 (USD)<input type="text" inputmode="decimal" id="tk-eq" maxlength="12" placeholder="Contoh: 500"></label><label>Risiko per trade<select id="tk-risk"><option value="0.25">0,25% ekuitas</option><option value="0.5">0,5% ekuitas</option><option value="1">1% ekuitas (maksimal)</option></select></label></div>
+          <div class="row2"><button class="btn primary" id="tk-save" type="button">Simpan</button><button class="btn" id="tk-notif" type="button">Aktifkan notifikasi</button><span class="st" id="tk-msg" role="status"></span></div>
+          <p>Setelah sesi trading selesai, Anda diberi tahu lewat notifikasi, bunyi, dan getar selama aplikasi ini terbuka. Tekan Setujui, lalu salin lot, SL, dan TP ke MT5 di HP. Tiket berlaku 30 menit. Ekuitas hanya disimpan di HP ini dan dipakai untuk menghitung lot. Uji dulu di akun demo.</p>
+        </details>
+        <div id="tk-box" style="margin-top:12px"></div>
         <div id="rt-plan" style="margin-top:12px"></div>
+      </div>
+      <div class="card" id="jr-card" style="margin-top:16px">
+        <h3>Jurnal dan review trading</h3>
+        <p class="sub">Laras (analis jurnal) mencatat semua trade Anda, menghitung statistiknya, lalu mencari pola yang paling menguntungkan dan kebocoran yang perlu dihentikan. Trade dari tiket otomatis masuk saat Anda menekan "Sudah saya pasang di MT5". Trade lain bisa ditambah manual.</p>
+        <div id="jr-stats"></div>
+        <div class="row2"><button class="btn primary" id="jr-review" type="button">Minta review Laras</button><button class="btn" id="jr-addbtn" type="button">Tambah trade manual</button><button class="btn" id="jr-csv" type="button">Salin CSV (cadangan)</button><button class="btn" id="jr-impbtn" type="button">Impor riwayat MT5 (EA)</button></div>
+        <span class="st" id="jr-msg" role="status" style="display:block;margin-top:8px"></span>
+        <div id="jr-form"></div>
+        <div id="jr-imp"></div>
+        <div id="jr-rev" style="margin-top:12px"></div>
+        <div id="jr-list" style="margin-top:12px"></div>
+        <script type="text/plain" id="mq5-src">//+------------------------------------------------------------------+
+//|                                           KantorAman_Ekspor.mq5  |
+//|  Ekspor riwayat posisi tertutup ke CSV untuk jurnal Kantor Aman  |
+//|  Script ini hanya MEMBACA riwayat akun. Tidak membuka, menutup,  |
+//|  atau mengubah order apa pun.                                    |
+//+------------------------------------------------------------------+
+#property copyright "Kantor Aman"
+#property version   "1.00"
+#property script_show_inputs
+
+input int  HariKebelakang = 90;   // Ambil riwayat berapa hari ke belakang
+input long FilterMagic    = -1;   // -1 = semua, 0 = manual saja, angka lain = magic EA tertentu
+
+struct PosRow
+  {
+   ulong    id;
+   string   sym;
+   long     type;
+   long     magic;
+   string   cmt;
+   datetime openT;
+   datetime closeT;
+   double   inVol;
+   double   inVal;
+   double   outVol;
+   double   outVal;
+   double   sl;
+   double   tp;
+   double   profit;
+   bool     hasIn;
+  };
+
+//+------------------------------------------------------------------+
+void OnStart()
+  {
+   datetime now=TimeCurrent();
+   if(!HistorySelect(now-HariKebelakang*86400,now+86400))
+     {
+      Alert("Kantor Aman: gagal membaca riwayat akun.");
+      return;
+     }
+//--- selisih waktu server terhadap UTC (detik), agar jam di jurnal benar dalam WIB
+   long off=(long)TimeTradeServer()-(long)TimeGMT();
+
+   PosRow P[];
+   int cnt=0;
+   int n=HistoryDealsTotal();
+   for(int i=0;i<n;i++)
+     {
+      ulong d=HistoryDealGetTicket(i);
+      if(d==0)
+         continue;
+      long dt=HistoryDealGetInteger(d,DEAL_TYPE);
+      if(dt!=DEAL_TYPE_BUY && dt!=DEAL_TYPE_SELL)
+         continue;                         // lewati deposit, kredit, dll.
+      ulong pid=(ulong)HistoryDealGetInteger(d,DEAL_POSITION_ID);
+      int k=-1;
+      for(int j=cnt-1;j>=0;j--)
+         if(P[j].id==pid)
+           {
+            k=j;
+            break;
+           }
+      if(k<0)
+        {
+         ArrayResize(P,cnt+1,256);
+         k=cnt;
+         cnt++;
+         P[k].id=pid;
+         P[k].sym="";
+         P[k].type=-1;
+         P[k].magic=0;
+         P[k].cmt="";
+         P[k].openT=0;
+         P[k].closeT=0;
+         P[k].inVol=0;
+         P[k].inVal=0;
+         P[k].outVol=0;
+         P[k].outVal=0;
+         P[k].sl=0;
+         P[k].tp=0;
+         P[k].profit=0;
+         P[k].hasIn=false;
+        }
+      long     en=HistoryDealGetInteger(d,DEAL_ENTRY);
+      double   px=HistoryDealGetDouble(d,DEAL_PRICE);
+      double   v =HistoryDealGetDouble(d,DEAL_VOLUME);
+      datetime t =(datetime)HistoryDealGetInteger(d,DEAL_TIME);
+      //--- P/L bersih: profit + komisi + swap dari semua deal posisi ini
+      P[k].profit+=HistoryDealGetDouble(d,DEAL_PROFIT)
+                  +HistoryDealGetDouble(d,DEAL_COMMISSION)
+                  +HistoryDealGetDouble(d,DEAL_SWAP);
+      if(en==DEAL_ENTRY_IN)
+        {
+         if(!P[k].hasIn)
+           {
+            P[k].openT=t;
+            P[k].type=dt;
+            P[k].sym=HistoryDealGetString(d,DEAL_SYMBOL);
+            P[k].magic=HistoryDealGetInteger(d,DEAL_MAGIC);
+            P[k].cmt=HistoryDealGetString(d,DEAL_COMMENT);
+            P[k].hasIn=true;
+           }
+         P[k].inVol+=v;
+         P[k].inVal+=px*v;
+        }
+      else
+        {
+         P[k].outVol+=v;
+         P[k].outVal+=px*v;
+         if(t>P[k].closeT)
+            P[k].closeT=t;
+         double s =HistoryDealGetDouble(d,DEAL_SL);
+         double tp=HistoryDealGetDouble(d,DEAL_TP);
+         if(s>0)
+            P[k].sl=s;
+         if(tp>0)
+            P[k].tp=tp;
+        }
+     }
+
+   string fn="KantorAman_riwayat.csv";
+   int h=FileOpen(fn,FILE_WRITE|FILE_TXT|FILE_ANSI);
+   if(h==INVALID_HANDLE)
+     {
+      Alert("Kantor Aman: gagal membuat file, error ",GetLastError());
+      return;
+     }
+   string cur=AccountInfoString(ACCOUNT_CURRENCY);
+   FileWriteString(h,"position_id,symbol,type,volume,open_time_utc,open_price,close_time_utc,close_price,sl,tp,profit,magic,comment,currency,digits\r\n");
+   int rows=0;
+   for(int k=0;k<cnt;k++)
+     {
+      //--- hanya posisi yang sudah tertutup penuh
+      if(!P[k].hasIn || P[k].inVol<=0 || P[k].outVol<P[k].inVol-0.000001)
+         continue;
+      if(FilterMagic>=0 && P[k].magic!=FilterMagic)
+         continue;
+      int dg=(int)SymbolInfoInteger(P[k].sym,SYMBOL_DIGITS);
+      if(dg<=0)
+         dg=5;
+      string c=P[k].cmt;
+      StringReplace(c,","," ");
+      StringReplace(c,"\r"," ");
+      StringReplace(c,"\n"," ");
+      string line=StringFormat("%I64u,%s,%s,%.2f,%I64d,%s,%I64d,%s,%s,%s,%.2f,%I64d,%s,%s,%d\r\n",
+                               P[k].id,
+                               P[k].sym,
+                               (P[k].type==DEAL_TYPE_BUY ? "BUY" : "SELL"),
+                               P[k].inVol,
+                               (long)P[k].openT-off,
+                               DoubleToString(P[k].inVal/P[k].inVol,dg),
+                               (long)P[k].closeT-off,
+                               DoubleToString(P[k].outVal/P[k].outVol,dg),
+                               DoubleToString(P[k].sl,dg),
+                               DoubleToString(P[k].tp,dg),
+                               P[k].profit,
+                               P[k].magic,
+                               c,
+                               cur,
+                               dg);
+      FileWriteString(h,line);
+      rows++;
+     }
+   FileClose(h);
+
+   string path=TerminalInfoString(TERMINAL_DATA_PATH)+"\\MQL5\\Files\\"+fn;
+   Print("Kantor Aman: ",rows," posisi diekspor ke ",path);
+   Alert("Kantor Aman: ",rows," posisi tertutup diekspor.\nFile: ",path,
+         "\nKirim file ini ke HP, lalu impor di Kantor Aman > Rutinitas > Jurnal.");
+  }
+//+------------------------------------------------------------------+
+</script>
+        <p class="note">Jurnal disimpan di HP ini saja. Salin CSV sesekali sebagai cadangan. Ambil harga tutup dan P/L dari tab Riwayat di MT5.</p>
       </div>
       <div class="card" id="rk-card" style="margin-top:16px">
         <h3>Tim Konten</h3>
@@ -443,7 +658,8 @@ function act(id,a){
   if(a==='mulai'){t.col='berjalan';t.note='';addLog(who+' mulai mengerjakan: '+t.title);}
   else if(a==='ajukan'){t.col='menunggu';addLog(who+' mengajukan persetujuan CEO: '+t.title);}
   else if(a==='selesai'){t.col='selesai';addLog(who+' menyelesaikan: '+t.title);}
-  else if(a==='setuju'){t.col='selesai';t.note='';addLog('Aman menyetujui: '+t.title);}
+  else if(a==='setuju'){t.col='selesai';t.note='';addLog('Aman menyetujui: '+t.title);
+    if(t.trade&&t.trade.status==='baru'&&t.trade.dir!=='TUNGGU'){var TL=calcLot(t.trade);if(TL&&TL.lot>=0.01&&Date.now()<=t.trade.at+TK_VALID){t.trade.status='disetujui';t.trade.lot=TL.lot;}}}
   else if(a==='tolak'){t.col='antre';t.note='Ditolak CEO, perlu revisi';addLog('Aman menolak dan meminta revisi: '+t.title);}
   else if(a==='buka'){t.col='antre';addLog(who+' membuka kembali: '+t.title);}
   save();renderAll();
@@ -1851,7 +2067,9 @@ function loadAnalysis(sym){
 /* ---- live ---- */
 function liveRefresh(){
   var sym=$('#rt-sym').value;rMsg('t','Mengambil data harga...');
-  loadAnalysis(sym).then(function(A){RT.A=A;rMsg('t','Diperbarui '+fmtTime(Date.now())+'.');renderRutin();},function(e){rMsg('t',e.message);});
+  loadAnalysis(sym).then(function(A){var prev=RT.A;RT.A=A;
+    if(RT.live&&prev&&prev.sym===A.sym&&prev.sig!==A.sig&&A.sig!=='TUNGGU')notify('Sinyal '+A.sig+' '+A.sym.replace('/',''),'Sinyal indikator berubah. Jalankan sesi trading untuk rencana dan tiket lengkap.');
+    rMsg('t','Diperbarui '+fmtTime(Date.now())+'.');renderRutin();},function(e){rMsg('t',e.message);});
 }
 function setLive(on){
   if(RT.liveTimer){clearInterval(RT.liveTimer);RT.liveTimer=null;}
@@ -1882,9 +2100,10 @@ function runTrading(){
       var sysR='Kamu Raka, pemeriksa risiko. Akses kamu hanya baca.\nGabungkan analisis fundamental dan teknikal menjadi RENCANA SCALPING (DRAF) dengan format:\nRENCANA SCALPING (DRAF) '+sym+'\nBias gabungan: BUY / SELL / TUNGGU dan alasannya dalam 2 kalimat.\nSkenario A (utama): arah, zona entry, SL, TP1, TP2, rasio risiko-imbal, syarat konfirmasi.\nSkenario B (alternatif atau jika batal).\nInvalidasi: kondisi yang membatalkan rencana.\nManajemen risiko: risiko maksimal 0,5-1% ekuitas per trade, jangan menambah posisi saat rugi, keluar sebelum berita berdampak tinggi (sebut jam WIB).\nCatatan konflik: jika fundamental dan teknikal berlawanan, sarankan TUNGGU.\nIngatkan Aman memeriksa spread dan memastikan posisi manual tidak bentrok dengan EA HedgeScalper di pair yang sama.\nRencana berlaku sekitar 30 menit sejak waktu data. Gunakan angka level HANYA dari data teknikal.'+SAFE;
       return askGemini(cfg,sysR,'Waktu: '+now+'\n\nANALISIS TEKNIKAL:\n'+A.text+'\n\n'+lar+'\n\nFUNDAMENTAL (BIMA):\n'+bima).then(function(rk){
         var head='RENCANA SCALPING (DRAF) - dibuat '+now+'\nIni analisis untuk review, bukan perintah dan bukan nasihat keuangan. Keputusan open posisi ada di tangan Anda.\n\n';
+        tR.trade=buildTrade(A,rk);
         finTask(tR,head+rk+'\n\n----\n'+A.text,true,'aman');
         var R=getR();R.lastT=todayKey();R.lastTid=tR.id;putR(R);
-        RT.tBusy=false;rMsg('t','Selesai. Rencana ada di bawah dan di kolom Menunggu CEO.');renderRutin();
+        RT.tBusy=false;rMsg('t','Selesai. Tiket dan rencana ada di bawah.');renderRutin();notifyPlan(tR.trade);
       },function(e){failTask(tR,e);throw e;});
     });
   }).catch(function(e){
@@ -1920,7 +2139,7 @@ function runKonten(){
         var full=fixed+'\n\n'+plan;
         finTask(tN,full,true,'aman');
         var R=getR();R.lastK=todayKey();R.pkg=full;R.pkgAt=Date.now();putR(R);
-        RT.kBusy=false;rMsg('k','Selesai. Paket ada di bawah dan di kolom Menunggu CEO.');renderRutin();
+        RT.kBusy=false;rMsg('k','Selesai. Paket ada di bawah dan di kolom Menunggu CEO.');renderRutin();notify('Paket konten siap','Draf konten hari ini menunggu review Anda.');
       },function(e){failTask(tN,e);throw e;});
     },function(e){failTask(tD,e);throw e;});
   }).catch(function(e){
@@ -1938,7 +2157,7 @@ function renderRutin(){
   var td=getTD(),st=$('#td-state');if(st){st.textContent=td?'tersambung':'belum tersambung';st.className='st'+(td?' on':'');}
   var A=RT.A,box=$('#rt-live-box');
   if(box){
-    if(!A)box.innerHTML='<p class="empty">Belum ada data. Tekan "Segarkan data" untuk mengambil harga dan indikator.</p>';
+    if(!A)box.innerHTML='<p class="empty">Data harga belum dimuat di sesi ini. Tekan "Segarkan data" untuk mengambil harga dan indikator terbaru.</p>';
     else{var D=dec(A.sym),f=function(v){return v===null?'-':v.toFixed(D);};
       box.innerHTML='<div class="kv"><div><b>Harga</b>'+f(A.px)+'</div><div><b>Tren M5 / M15</b>'+A.t5+' / '+A.t15+'</div><div><b>RSI14</b>'+A.rsi.toFixed(1)+'</div><div><b>ATR14</b>'+f(A.atr)+'</div><div><b>Support / Resistance</b>'+f(A.sup)+' / '+f(A.res)+'</div><div><b>Sinyal aturan</b><span class="sig">'+A.sig+'</span> (skor '+A.score+')</div></div><p class="note" style="margin-top:8px">Candle terakhir '+esc(A.time)+'. Sinyal ini hanya aturan indikator sederhana, bukan keputusan. Rencana lengkap dibuat tim lewat tombol "Jalankan sesi trading".</p>';}
   }
@@ -1953,6 +2172,7 @@ function renderRutin(){
     if(!vs.getAttribute('data-init')){vs.setAttribute('data-init','1');var vv=R.vd||{};if(vv.chan)$('#vd-chan').value=vv.chan;if(vv.voice!==undefined)$('#vd-voice').value=vv.voice;if(vv.tts)$('#vd-tts').value=vv.tts;if(vv.music!==undefined)$('#vd-music').checked=vv.music;if(vv.foot!==undefined)$('#vd-foot').value=vv.foot;if(vv.lang)$('#vd-lang').value=vv.lang;if(R.klang&&$('#rk-lang'))$('#rk-lang').value=R.klang;}}
   var bt=$('#rt-run'),bk=$('#rk-run');if(bt){bt.disabled=RT.tBusy;bt.textContent=RT.tBusy?'Tim bekerja...':'Jalankan sesi trading';}if(bk){bk.disabled=RT.kBusy;bk.textContent=RT.kBusy?'Tim bekerja...':'Buat paket konten hari ini';}
   var a=R.auto||{};if($('#rt-auto'))$('#rt-auto').checked=!!a.t;if($('#rk-auto'))$('#rk-auto').checked=!!a.k;
+  renderTicket();renderJurnal();
 }
 /* ---------------- Studio video 9:16 (gratis, di dalam aplikasi) ---------------- */
 var VD={busy:false,url:null,name:'video'};
@@ -2236,6 +2456,349 @@ function autoRoutines(){
   if(a.k&&R.lastK!==todayKey()&&h>=5&&getCfg().key)setTimeout(runKonten,500);
 }
 
+/* ---------------- Mode sekali ketuk: notifikasi + tiket order manual ---------------- */
+var TK_VALID=30*60000;
+function tkCfg(){var r=getR().tk||{};return {eq:r.eq||'',risk:r.risk||'0.5'};}
+function rakaBias(rk){var m=/Bias gabungan[^\n]*?\b(BUY|SELL|TUNGGU)\b/i.exec(rk||'');return m?m[1].toUpperCase():'';}
+function buildTrade(A,rk){
+  var b=rakaBias(rk),ok=(A.sig==='BUY'||A.sig==='SELL')&&b===A.sig,why='';
+  if(!ok)why=A.sig==='TUNGGU'?'Sinyal indikator belum jelas.':(b?'Raka menyarankan '+b+', berbeda dengan sinyal indikator '+A.sig+'.':'Bias gabungan dari Raka tidak terbaca.');
+  return {sym:A.sym,dir:ok?A.sig:'TUNGGU',why:why,entry:A.px,sl:A.sl,tp1:A.tp1,tp2:A.tp2,atr:A.atr,at:Date.now(),status:'baru'};
+}
+/* USD per 1,0 pergerakan harga untuk 1 lot standar */
+function valPerUnit(sym,px){return sym==='XAU/USD'?100:(sym==='EUR/USD'?100000:100000/px);}
+function calcLot(T){
+  var c=tkCfg(),eq=parseFloat(String(c.eq).replace(',','.')),rp=parseFloat(c.risk);
+  if(!(eq>0)||!(rp>0))return null;
+  var risk=eq*rp/100,per=Math.abs(T.entry-T.sl)*valPerUnit(T.sym,T.entry);if(!(per>0))return null;
+  return {eq:eq,rp:rp,risk:risk,per:per,lot:Math.floor(risk/per*100+1e-9)/100,minRisk:per*0.01};
+}
+function lastTradeTask(){return state.tasks.filter(function(t){return t.title.indexOf('Rencana scalping')===0&&t.result;}).pop();}
+function beep(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;RT.ac=RT.ac||new C();var ac=RT.ac;if(ac.resume)ac.resume();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.5);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.5);}catch(e){}}
+function showBanner(title,body){
+  var b=$('#tk-ban');if(!b){b=document.createElement('div');b.id='tk-ban';b.className='tk-ban';b.setAttribute('role','alert');document.body.appendChild(b);}
+  b.innerHTML='<div><b></b><span></span></div><button type="button" data-tk="ban-open">Buka</button><button type="button" data-tk="ban-close" aria-label="Tutup">×</button>';
+  b.querySelector('b').textContent=title;b.querySelector('span').textContent=body;b.hidden=false;
+}
+function notify(title,body){
+  var sys=false;
+  try{if(window.Notification&&Notification.permission==='granted'){var n=new Notification(title,{body:body,tag:'kantor-aman'});n.onclick=function(){try{window.focus();}catch(e){}location.hash='#rutinitas';};sys=true;}}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
+  beep();showBanner(title,body);
+  if(document.hidden){RT.oldTitle=RT.oldTitle||document.title;document.title='🔔 '+title;}
+  return sys;
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&RT.oldTitle){document.title=RT.oldTitle;RT.oldTitle=null;}});
+function notifyPlan(T){
+  if(!T)return;var s=T.sym.replace('/','');
+  if(T.dir==='TUNGGU')notify('Rencana '+s+' siap: TUNGGU',T.why+' Tidak ada tiket order.');
+  else notify('Tiket '+T.dir+' '+s+' menunggu persetujuan','Berlaku sampai '+fmtTime(T.at+TK_VALID)+' WIB. Buka Rutinitas untuk menyetujui.');
+}
+function askNotif(){
+  var m=$('#tk-msg');beep();
+  if(!window.Notification){m.textContent='Notifikasi sistem tidak didukung di sini. Bunyi, getar, dan banner tetap aktif saat aplikasi terbuka.';return;}
+  var done=function(p){
+    if(p!=='granted'){m.textContent='Izin notifikasi ditolak atau diblokir. Bunyi, getar, dan banner tetap aktif saat aplikasi terbuka.';return;}
+    var ok=notify('Notifikasi Kantor Aman aktif','Anda akan diberi tahu saat rencana trading siap.');
+    m.textContent=ok?'Notifikasi aktif.':'Izin diberikan, tapi browser HP ini tidak menampilkan notifikasi sistem dari halaman ini. Bunyi, getar, dan banner tetap aktif saat aplikasi terbuka.';
+  };
+  try{var r=Notification.requestPermission(done);if(r&&r.then)r.then(done,function(){m.textContent='Notifikasi sistem tidak bisa diaktifkan di sini. Bunyi, getar, dan banner tetap aktif.';});}
+  catch(e){m.textContent='Notifikasi sistem tidak bisa diaktifkan di sini. Bunyi, getar, dan banner tetap aktif.';}
+}
+function ticketText(T){
+  var D=dec(T.sym),f=function(v){return (+v).toFixed(D);},L=calcLot(T),lot=T.lot||(L&&L.lot);
+  return 'TIKET ORDER '+T.sym.replace('/','')+'\nArah: '+T.dir+' (Market Execution)\nVolume: '+(lot?(+lot).toFixed(2):'-')+' lot\nStop Loss: '+f(T.sl)+'\nTake Profit: '+f(T.tp1)+' (TP1)\nTP2 opsional: '+f(T.tp2)+'\nHarga acuan: '+f(T.entry)+'\nBerlaku sampai: '+fmtTime(T.at+TK_VALID)+' WIB';
+}
+function renderTicket(){
+  var box=$('#tk-box');if(!box)return;
+  var c=tkCfg(),st=$('#tk-state');
+  if(st){st.textContent=c.eq?'ekuitas $'+c.eq+', risiko '+String(c.risk).replace('.',',')+'%':'isi ekuitas dulu';st.className='st'+(c.eq?' on':'');}
+  var eqI=$('#tk-eq');if(eqI&&!eqI.getAttribute('data-init')){eqI.setAttribute('data-init','1');eqI.value=c.eq;$('#tk-risk').value=c.risk;}
+  var t=lastTradeTask(),T=t&&t.trade;
+  if(!T){box.innerHTML='<p class="empty">Tiket order muncul di sini setelah "Jalankan sesi trading".</p>';return;}
+  var D=dec(T.sym),f=function(v){return (+v).toFixed(D);},s=T.sym.replace('/',''),left=T.at+TK_VALID-Date.now();
+  if(T.dir==='TUNGGU'){box.innerHTML='<div class="tkt"><h4>Tiket order</h4><div class="dir">TUNGGU</div><p class="sub" style="margin:4px 0 0">'+esc(T.why)+' Tidak ada order yang disarankan dari rencana ini.</p></div>';return;}
+  if(T.status==='dipasang'||T.status==='dilewati'){box.innerHTML='<div class="tkt"><h4>Tiket order</h4><p>'+(T.status==='dipasang'?'Order '+T.dir+' '+s+' '+(+T.lot).toFixed(2)+' lot sudah Anda pasang di MT5. Kelola posisinya dari MT5.':'Tiket '+T.dir+' '+s+' dilewati.')+'</p></div>';return;}
+  if(left<=0){box.innerHTML='<div class="tkt"><h4>Tiket order</h4><div class="dir">Kedaluwarsa</div><p class="sub" style="margin:4px 0 0">Tiket '+T.dir+' '+s+' lewat batas 30 menit ('+fmtTime(T.at+TK_VALID)+' WIB). Harga sudah berubah, jalankan sesi trading lagi untuk tiket baru.</p></div>';return;}
+  var L=calcLot(T),approved=T.status==='disetujui',lot=approved&&T.lot?T.lot:(L&&L.lot),ok=lot>=0.01,warn='';
+  if(!L&&!approved)warn='Isi ekuitas akun di "Mode sekali ketuk" agar lot bisa dihitung.';
+  else if(!ok)warn='Dengan ekuitas $'+L.eq+' dan SL ini, lot minimum 0,01 berisiko $'+L.minRisk.toFixed(2)+', melebihi batas '+String(L.rp).replace('.',',')+'%. Lewati trade ini.';
+  var lotS=ok?(+lot).toFixed(2):'-',riskS=ok?'$'+(lot*Math.abs(T.entry-T.sl)*valPerUnit(T.sym,T.entry)).toFixed(2)+(L?' dari $'+L.eq:''):'-';
+  var cell=function(lbl,val,key){return '<div><b>'+lbl+'</b>'+esc(val)+(key&&ok&&approved?'<br><button class="btn small" data-tk="c-'+key+'" type="button">Salin</button>':'')+'</div>';};
+  var chk=RT.tkChk&&RT.tkChk.at===T.at?RT.tkChk.msg:'';
+  box.innerHTML='<div class="tkt'+(T.dir==='SELL'?' sell':'')+'"><h4>Tiket order · '+(approved?'disetujui':'menunggu persetujuan CEO')+'</h4>'+
+    '<div class="dir">'+T.dir+' '+esc(s)+'</div><p class="sub" style="margin:2px 0 10px">Market execution · berlaku sampai '+fmtTime(T.at+TK_VALID)+' WIB ('+Math.ceil(left/60000)+' menit lagi)</p>'+
+    '<div class="kv">'+cell('Volume (lot)',lotS,'lot')+cell('Stop Loss',f(T.sl),'sl')+cell('Take Profit (TP1, 1R)',f(T.tp1),'tp')+cell('TP2 opsional (2R)',f(T.tp2),'tp2')+cell('Harga acuan',f(T.entry))+cell('Risiko jika kena SL',riskS)+'</div>'+
+    (chk?'<p class="sub" style="margin:8px 0 0">'+esc(chk)+'</p>':'')+
+    (warn?'<div class="warn">'+esc(warn)+'</div>':'')+
+    '<div class="btns" style="margin-top:10px">'+
+      (approved?'<button class="btn primary" data-tk="copy" type="button">Salin tiket</button><button class="btn" data-tk="placed" type="button">Sudah saya pasang di MT5</button>':'<button class="btn primary" data-tk="approve" type="button"'+(ok?'':' disabled')+'>Setujui</button>')+
+      '<button class="btn" data-tk="price" type="button">Cek harga sekarang</button><button class="btn" data-tk="skip" type="button">Lewati</button></div>'+
+    (approved?'<ol><li>Buka MT5 → <b>Kuotasi</b> → ketuk <b>'+esc(s)+'</b> → <b>Trade</b>.</li><li>Pilih <b>Market Execution</b>, isi Volume <b>'+lotS+'</b>.</li><li>Isi Stop Loss <b>'+f(T.sl)+'</b> dan Take Profit <b>'+f(T.tp1)+'</b>.</li><li>Tekan <b>'+(T.dir==='BUY'?'Buy by Market':'Sell by Market')+'</b>.</li></ol>':'')+
+    '<p class="note" style="margin-top:10px">Level berasal dari aturan ATR pada data rencana. Lot dihitung untuk kontrak standar ('+(T.sym==='XAU/USD'?'100 oz':'100.000 unit')+' per lot). Cek di MT5 bagian Spesifikasi simbol, karena nama dan ukuran kontrak bisa berbeda per broker (mis. XAUUSDm). Pastikan tidak bentrok dengan EA HedgeScalper di pair yang sama.</p></div>';
+}
+function checkPrice(T,btn){
+  var key=getTD();if(!key){RT.tkChk={at:T.at,msg:'Isi kunci Twelve Data dulu.'};renderTicket();return;}
+  btn.disabled=true;btn.textContent='Mengecek...';
+  fetch('https://api.twelvedata.com/price?symbol='+encodeURIComponent(T.sym)+'&apikey='+encodeURIComponent(key)).then(function(r){return r.json();}).then(function(d){
+    var p=parseFloat(d&&d.price);if(!(p>0))throw new Error(((d&&d.message)||'harga kosong')+'');
+    var D=dec(T.sym),diff=p-T.entry,up=T.dir==='BUY'?1:-1,msg='Harga sekarang '+p.toFixed(D)+' ('+(diff>=0?'+':'')+diff.toFixed(D)+' dari acuan). ';
+    if((p-T.sl)*up<=0)msg+='Harga sudah melewati Stop Loss: rencana batal, jangan masuk.';
+    else if((p-T.tp1)*up>=0)msg+='Harga sudah mencapai TP1: peluang sudah lewat, jangan dikejar.';
+    else if(Math.abs(diff)>0.5*T.atr)msg+='Harga sudah bergerak lebih dari 0,5 ATR. Rasio risiko-imbal memburuk, pertimbangkan lewati.';
+    else msg+='Masih dekat harga acuan.';
+    RT.tkChk={at:T.at,msg:msg+' Dicek '+fmtTime(Date.now())+'.'};
+  }).catch(function(e){RT.tkChk={at:T.at,msg:'Gagal cek harga: '+String(e.message).slice(0,120)};}).then(function(){renderTicket();});
+}
+document.addEventListener('click',function(e){
+  var id=e.target.id;
+  if(id==='tk-save'){var eq=$('#tk-eq').value.replace(/[^\d.,]/g,'').replace(',','.');var R=getR();R.tk={eq:eq,risk:$('#tk-risk').value};putR(R);$('#tk-eq').value=eq;$('#tk-msg').textContent=eq?'Tersimpan.':'Ekuitas dikosongkan.';renderTicket();return;}
+  if(id==='tk-notif'){askNotif();return;}
+  var b=e.target.closest('[data-tk]');if(!b)return;
+  var k=b.getAttribute('data-tk');
+  if(k==='ban-close'){$('#tk-ban').hidden=true;return;}
+  if(k==='ban-open'){$('#tk-ban').hidden=true;location.hash='#rutinitas';setTimeout(function(){var x=$('#tk-box');if(x)x.scrollIntoView({behavior:'smooth',block:'center'});},200);return;}
+  var t=lastTradeTask(),T=t&&t.trade;if(!T)return;
+  var D=dec(T.sym),f=function(v){return (+v).toFixed(D);},L=calcLot(T),lot=T.lot||(L&&L.lot)||0,s=T.sym.replace('/','');
+  if(k==='approve'){
+    if(!L||!(L.lot>=0.01)||Date.now()>T.at+TK_VALID){renderTicket();return;}
+    T.status='disetujui';T.lot=L.lot;T.okAt=Date.now();if(t.col==='menunggu'){t.col='selesai';t.note='';}
+    addLog('Aman menyetujui tiket order: '+T.dir+' '+s+' '+L.lot.toFixed(2)+' lot');save();renderAll();renderTicket();
+  }
+  else if(k==='placed'){T.status='dipasang';jrAdd({sym:T.sym,dir:T.dir,lot:+(+lot).toFixed(2),entry:T.entry,sl:T.sl,tp:T.tp1,openAt:Date.now(),src:'tiket',plan:true});addLog('Aman memasang order di MT5: '+T.dir+' '+s+' '+(+lot).toFixed(2)+' lot');save();renderAll();renderTicket();}
+  else if(k==='skip'){T.status='dilewati';if(t.col==='menunggu'){t.col='selesai';t.note='Dilewati CEO';}addLog('Aman melewati tiket order '+T.dir+' '+s);save();renderAll();renderTicket();}
+  else if(k==='copy')copyText(ticketText(T),b);
+  else if(k==='c-lot')copyText((+lot).toFixed(2),b);
+  else if(k==='c-sl')copyText(f(T.sl),b);
+  else if(k==='c-tp')copyText(f(T.tp1),b);
+  else if(k==='c-tp2')copyText(f(T.tp2),b);
+  else if(k==='price')checkPrice(T,b);
+});
+setInterval(function(){if(location.hash==='#rutinitas'&&!document.hidden)renderTicket();},30000);
+
+/* ---------------- Jurnal dan review trading (Laras) ---------------- */
+var JR={form:false,imp:false,open:null,busy:false};
+var SYMS=['XAU/USD','EUR/USD','USD/JPY'];
+function jrList(){var r=getR();return Array.isArray(r.jr)?r.jr:[];}
+function jrPut(list){var r=getR();r.jr=list;putR(r);}
+function jrId(){return 'j'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
+function jrAdd(o){var l=jrList();o.id=jrId();l.push(o);jrPut(l);}
+function jrSrc(x){return x.src==='EA'?'EA (magic '+x.magic+')':(x.src==='tiket'?'Tiket tim':(x.src==='mt5'?'Manual (dari MT5)':'Manual'));}
+function jrDg(x){return x.dg!=null?x.dg:dec(x.sym);}
+function num(v){if(v===null||v===undefined)return null;var s=String(v).trim().replace(',','.');if(s==='')return null;var n=parseFloat(s);return isFinite(n)?n:null;}
+function wibH(ms){return (new Date(ms).getUTCHours()+7)%24;}
+function fmtWIB(ms){try{return new Date(ms).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace(/\./g,':')+' WIB';}catch(e){return '';}}
+function wibInput(ms){return new Date(ms+7*3600e3).toISOString().slice(0,16);}
+function sesi(ms){var h=wibH(ms);return h>=6&&h<14?'Asia (06-14 WIB)':(h>=14&&h<19?'London (14-19 WIB)':(h>=19?'New York (19-24 WIB)':'Dini hari (00-06 WIB)'));}
+function jrR(x){if(x.close==null||x.sl==null||x.entry==null)return null;var d=x.dir==='SELL'?-1:1,risk=Math.abs(x.entry-x.sl);return risk>0?(x.close-x.entry)*d/risk:null;}
+function jrPL(x){if(x.pl!=null)return x.pl;if(x.close==null||x.entry==null||!x.lot)return null;var d=x.dir==='SELL'?-1:1;return (x.close-x.entry)*d*x.lot*valPerUnit(x.sym,x.close);}
+function fx2(v){return (Math.abs(v)<0.005?0:v).toFixed(2);}
+function money(v){return (v<0?'-$':'+$')+Math.abs(v).toFixed(2);}
+function jrStats(){
+  var C=jrList().filter(function(x){return x.close!=null;}).sort(function(a,b){return a.openAt-b.openAt;});
+  var S={n:C.length,open:jrList().length-C.length,win:0,loss:0,gw:0,gl:0,rs:0,rn:0,dd:0,streak:0,groups:{}};
+  var eq=0,peak=0,cur=0,days={};
+  function add(g,k,x,pl,r){var G=S.groups[g]=S.groups[g]||{};var o=G[k]=G[k]||{n:0,win:0,pl:0,rs:0,rn:0};o.n++;if(pl>0)o.win++;o.pl+=pl;if(r!=null){o.rs+=r;o.rn++;}}
+  C.forEach(function(x){
+    var pl=jrPL(x)||0,r=jrR(x);
+    if(pl>0){S.win++;S.gw+=pl;cur=0;}else{if(pl<0){S.loss++;S.gl+=-pl;}cur++;S.streak=Math.max(S.streak,cur);}
+    if(r!=null){S.rs+=r;S.rn++;}
+    eq+=pl;peak=Math.max(peak,eq);S.dd=Math.max(S.dd,peak-eq);
+    var dk=new Date((x.closedAt||x.openAt)+7*3600e3).toISOString().slice(0,10);days[dk]=(days[dk]||0)+pl;
+    add('Sumber',jrSrc(x),x,pl,r);add('Instrumen',x.sym.replace('/',''),x,pl,r);add('Arah',x.dir,x,pl,r);add('Sesi',sesi(x.openAt),x,pl,r);
+    if(x.src!=='EA')add('Sesuai rencana tim',x.plan?'Ya':'Tidak',x,pl,r);add('Alasan keluar',x.why||'tidak dicatat',x,pl,r);
+  });
+  S.pl=S.gw-S.gl;S.wr=S.n?S.win/S.n*100:0;S.pf=S.gl>0?S.gw/S.gl:null;S.ar=S.rn?S.rs/S.rn:null;
+  S.aw=S.win?S.gw/S.win:0;S.al=S.loss?S.gl/S.loss:0;S.C=C;
+  var dv=Object.keys(days).map(function(k){return {d:k,v:days[k]};});S.nd=dv.length;S.dWin=dv.filter(function(o){return o.v>0;}).length;
+  S.best=dv.reduce(function(a,o){return !a||o.v>a.v?o:a;},null);S.worst=dv.reduce(function(a,o){return !a||o.v<a.v?o:a;},null);
+  return S;
+}
+function jrStatsText(S){
+  var t='STATISTIK JURNAL (dihitung otomatis)\nTrade selesai: '+S.n+' | masih terbuka: '+S.open+'\nMenang/kalah: '+S.win+'/'+S.loss+' | win rate '+S.wr.toFixed(1)+'%\n'+
+    'Total P/L: '+money(S.pl)+' | rata-rata menang '+money(S.aw)+' | rata-rata kalah '+money(-S.al)+'\n'+
+    'Profit factor: '+(S.pf==null?'-':S.pf.toFixed(2))+' | rata-rata R: '+(S.ar==null?'-':fx2(S.ar))+' ('+S.rn+' trade ber-SL)\n'+
+    'Drawdown maks (P/L kumulatif): $'+S.dd.toFixed(2)+' | kalah beruntun maks: '+S.streak+'\n'+
+    (S.nd?'Hari trading: '+S.nd+' (hari untung '+S.dWin+') | hari terbaik '+S.best.d+' '+money(S.best.v)+' | hari terburuk '+S.worst.d+' '+money(S.worst.v)+'\n':'');
+  Object.keys(S.groups).forEach(function(g){t+='\nPER '+g.toUpperCase()+':\n';var G=S.groups[g];Object.keys(G).forEach(function(k){var o=G[k];t+='- '+k+': '+o.n+' trade, win '+(o.win/o.n*100).toFixed(0)+'%, P/L '+money(o.pl)+(o.rn?', rata-rata R '+(o.rs/o.rn).toFixed(2):'')+'\n';});});
+  return t;
+}
+function jrTable(C){
+  return 'DAFTAR TRADE (lama ke baru, maksimal 60 terakhir):\nwaktu WIB | sumber | instrumen | arah | lot | entry | SL | TP | tutup | P/L | R | alasan keluar | sesuai rencana | catatan\n'+
+    C.slice(-60).map(function(x){var r=jrR(x),pl=jrPL(x);return [fmtWIB(x.openAt),jrSrc(x),x.sym,x.dir,x.lot,x.entry,x.sl==null?'-':x.sl,x.tp==null?'-':x.tp,x.close,pl==null?'-':pl.toFixed(2),r==null?'-':r.toFixed(2),x.why||'-',x.plan?'ya':'tidak',(x.note||'-').replace(/\n/g,' ').slice(0,120)].join(' | ');}).join('\n');
+}
+function jrCSV(){
+  var q=function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  return ['waktu_buka_wib,instrumen,arah,lot,entry,sl,tp,harga_tutup,pl_usd,r,alasan_keluar,sesuai_rencana,sumber,catatan'].concat(
+    jrList().slice().sort(function(a,b){return a.openAt-b.openAt;}).map(function(x){var r=jrR(x),pl=jrPL(x);return [fmtWIB(x.openAt),x.sym,x.dir,x.lot,x.entry,x.sl,x.tp,x.close,pl==null?'':pl.toFixed(2),r==null?'':r.toFixed(2),x.why,x.plan?'ya':'tidak',jrSrc(x),x.note].map(q).join(',');})).join('\n');
+}
+function jrFormHTML(){
+  return '<div class="jform"><h4>Trade manual</h4><div class="grid2">'+
+    '<label>Instrumen<select id="jf-sym">'+SYMS.map(function(s){return '<option value="'+s+'">'+s.replace('/','')+'</option>';}).join('')+'</select></label>'+
+    '<label>Arah<select id="jf-dir"><option>BUY</option><option>SELL</option></select></label>'+
+    '<label>Lot<input type="text" inputmode="decimal" id="jf-lot" placeholder="0.01"></label>'+
+    '<label>Harga entry<input type="text" inputmode="decimal" id="jf-entry"></label>'+
+    '<label>Stop Loss (kosongkan jika tanpa SL)<input type="text" inputmode="decimal" id="jf-sl"></label>'+
+    '<label>Take Profit<input type="text" inputmode="decimal" id="jf-tp"></label>'+
+    '<label>Waktu buka (WIB)<input type="datetime-local" id="jf-at" value="'+wibInput(Date.now())+'"></label>'+
+    '<label>Sesuai rencana tim?<select id="jf-plan"><option value="0">Tidak (keputusan sendiri)</option><option value="1">Ya</option></select></label>'+
+    '</div><div class="row2"><button class="btn primary" id="jf-save" type="button">Simpan trade</button><button class="btn" id="jf-cancel" type="button">Batal</button></div></div>';
+}
+function jrResHTML(x){
+  return '<div class="jform"><div class="grid2">'+
+    '<label>Harga tutup<input type="text" inputmode="decimal" id="jc-close" value="'+(x.close==null?'':x.close)+'"></label>'+
+    '<label>P/L dari MT5 (USD, kosongkan untuk dihitung)<input type="text" inputmode="decimal" id="jc-pl" value="'+(x.pl==null?'':x.pl)+'"></label>'+
+    '<label>Alasan keluar<select id="jc-why">'+['Kena TP','Kena SL','Tutup manual (untung)','Tutup manual (rugi)','Break even'].map(function(w){return '<option'+(x.why===w?' selected':'')+'>'+w+'</option>';}).join('')+'</select></label>'+
+    '<label>Catatan (alasan masuk, emosi, kesalahan)<input type="text" id="jc-note" maxlength="200" value="'+esc(x.note||'')+'"></label>'+
+    '</div><div class="row2"><button class="btn primary" data-jr="savec" data-id="'+x.id+'" type="button">Simpan hasil</button><button class="btn" data-jr="cancel" type="button">Batal</button></div></div>';
+}
+function renderJurnal(){
+  var sb=$('#jr-stats');if(!sb)return;
+  var S=jrStats();
+  if(!jrList().length)sb.innerHTML='<p class="empty">Belum ada trade di jurnal.</p>';
+  else{
+    var tile=function(l,v,c){return '<div><b>'+l+'</b><span class="'+(c||'')+'">'+v+'</span></div>';};
+    sb.innerHTML='<div class="kv">'+tile('Trade selesai',S.n+(S.open?' (+'+S.open+' terbuka)':''))+tile('Win rate',S.n?S.wr.toFixed(0)+'%':'-')+tile('Total P/L',S.n?money(S.pl):'-',S.pl>0?'pos':(S.pl<0?'neg':''))+
+      tile('Profit factor',S.pf==null?'-':S.pf.toFixed(2))+tile('Rata-rata R',S.ar==null?'-':fx2(S.ar))+tile('Drawdown maks',S.n?'$'+S.dd.toFixed(2):'-')+'</div>'+
+      (S.n?'<div class="jgrp">'+['Sumber','Sesi','Instrumen','Sesuai rencana tim','Arah'].filter(function(g){return S.groups[g];}).map(function(g){var G=S.groups[g];
+        return '<div><h4>'+esc(g)+'</h4><ul>'+Object.keys(G).map(function(k){var o=G[k];return '<li><span>'+esc(k)+'</span><span class="'+(o.pl>0?'pos':(o.pl<0?'neg':''))+'">'+o.n+' trade · '+Math.round(o.win/o.n*100)+'% · '+money(o.pl)+'</span></li>';}).join('')+'</ul></div>';}).join('')+'</div>':'')+
+      (S.n&&S.n<20?'<p class="note" style="margin-top:8px">Baru '+S.n+' trade selesai. Pola baru bisa dipercaya setelah sekitar 20-30 trade.</p>':'');
+  }
+  var fb=$('#jr-form');if(fb){if(JR.form&&!$('#jf-sym'))fb.innerHTML=jrFormHTML();else if(!JR.form)fb.innerHTML='';}
+  var ib=$('#jr-imp');if(ib){if(JR.imp&&!$('#ji-file'))ib.innerHTML=jrImpHTML();else if(!JR.imp)ib.innerHTML='';}
+  var rb=$('#jr-rev'),R=getR();
+  if(rb)rb.innerHTML=R.jrRev?'<h4>Review Laras · '+esc(fmtWIB(R.jrRev.at))+' · '+R.jrRev.n+' trade</h4>'+splitSections(R.jrRev.text).map(function(s){return '<details class="res" open><summary>'+esc(s.h)+'</summary><pre class="rpre">'+esc(s.b)+'</pre></details>';}).join(''):'';
+  var lb=$('#jr-list');
+  if(lb){var L=jrList().slice().sort(function(a,b){return b.openAt-a.openAt;}).slice(0,30);
+    lb.innerHTML=L.length?'<h4>Trade terbaru</h4>'+L.map(function(x){
+      var D=jrDg(x),f=function(v){return v==null?'-':(+v).toFixed(D);},pl=jrPL(x),r=jrR(x),done=x.close!=null;
+      return '<div class="jrow"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="t">'+esc(x.dir)+' '+esc(x.sym.replace('/',''))+' · '+esc(x.lot)+' lot</span>'+
+        (done?'<span class="rs '+(pl>0?'pos':(pl<0?'neg':''))+'">'+(pl==null?'':money(pl))+(r==null?'':' · '+(r>=0?'+':'')+r.toFixed(2)+'R')+'</span>':'<span class="pill">terbuka</span>')+'</div>'+
+        '<div class="m">'+esc(fmtWIB(x.openAt))+' · entry '+f(x.entry)+' · SL '+f(x.sl)+' · TP '+f(x.tp)+(done?' · tutup '+f(x.close)+' · '+esc(x.why||''):'')+' · '+esc(jrSrc(x))+(x.src==='manual'&&x.plan?', sesuai rencana':'')+'</div>'+
+        (x.note?'<div class="m">Catatan: '+esc(x.note)+'</div>':'')+
+        (JR.open===x.id?jrResHTML(x):'<div class="btns"><button class="btn small'+(done?'':' primary')+'" data-jr="res" data-id="'+x.id+'" type="button">'+(done?'Ubah hasil':'Isi hasil')+'</button><button class="btn small" data-jr="del" data-id="'+x.id+'" type="button">Hapus</button></div>')+
+        '</div>';}).join(''):'';
+  }
+  var rv=$('#jr-review');if(rv){rv.disabled=JR.busy;rv.textContent=JR.busy?'Laras menganalisis...':'Minta review Laras';}
+}
+function jrImpHTML(){
+  return '<div class="jform"><h4>Impor riwayat dari MT5 (termasuk EA HedgeScalper)</h4>'+
+    '<ol style="margin:4px 0 10px;padding-left:20px;list-style:decimal;font-size:13px">'+
+    '<li>Di PC atau laptop dengan MT5 yang login ke akun yang sama (tempat EA berjalan), buka MetaEditor (F4) → New → Script → beri nama <b>KantorAman_Ekspor</b>.</li>'+
+    '<li>Hapus isinya, tempel kode script, lalu tekan Compile.</li>'+
+    '<li>Di MT5, seret script dari Navigator ke chart mana saja, lalu tekan OK. Muncul pesan berisi lokasi file <b>KantorAman_riwayat.csv</b>.</li>'+
+    '<li>Kirim file itu ke HP (WhatsApp, Drive, atau email), lalu pilih di bawah dan tekan Impor.</li></ol>'+
+    '<div class="btns"><button class="btn small" id="jr-copyscript" type="button">Salin kode script</button></div>'+
+    '<div class="grid2" style="margin-top:10px"><label>File CSV<input type="file" id="ji-file" accept=".csv,.txt,text/csv,text/plain"></label>'+
+    '<label>Atau tempel isi CSV<textarea id="ji-text" placeholder="position_id,symbol,type,..."></textarea></label></div>'+
+    '<div class="row2"><button class="btn primary" id="ji-go" type="button">Impor</button><button class="btn" id="ji-cancel" type="button">Tutup</button></div>'+
+    '<p>Script hanya membaca riwayat, tidak membuka atau menutup order. Trade yang sudah pernah diimpor tidak akan masuk dua kali. Trade manual di MT5 yang cocok dengan catatan tiket Anda akan digabung dan diisi hasilnya otomatis.</p></div>';
+}
+function jrSymMap(s){
+  var u=String(s||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(u.indexOf('XAUUSD')>=0||u==='GOLD')return 'XAU/USD';
+  var m=['EURUSD','USDJPY','GBPUSD','AUDUSD','USDCHF','USDCAD','NZDUSD','GBPJPY','EURJPY','XAGUSD'];
+  for(var i=0;i<m.length;i++)if(u.indexOf(m[i])>=0)return m[i].slice(0,3)+'/'+m[i].slice(3);
+  return u.length>=6?u.slice(0,3)+'/'+u.slice(3,6):String(s||'?');
+}
+function jrParseCSV(txt){
+  var lines=String(txt).replace(/^\uFEFF/,'').split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean),hi=-1,i;
+  for(i=0;i<lines.length;i++)if(/^position_id,/i.test(lines[i])){hi=i;break;}
+  if(hi<0)throw new Error('Format tidak dikenali. Gunakan file KantorAman_riwayat.csv dari script KantorAman_Ekspor.');
+  var H=lines[hi].toLowerCase().split(','),rows=[];
+  for(i=hi+1;i<lines.length;i++){var c=lines[i].split(',');if(c.length<H.length)continue;var o={};H.forEach(function(h,j){o[h]=(c[j]||'').trim();});rows.push(o);}
+  return rows;
+}
+function jrImport(txt){
+  var rows=jrParseCSV(txt),L=jrList(),res={add:0,upd:0,skip:0,cur:{},usc:false};
+  rows.forEach(function(o){
+    var pid=o.position_id;if(!pid){res.skip++;return;}
+    if(L.some(function(y){return y.pid===pid;})){res.skip++;return;}
+    var c=(o.currency||'').toUpperCase(),pl=num(o.profit),dg=parseInt(o.digits,10);if(c)res.cur[c]=1;
+    if(pl!=null&&/^US[CX]$/.test(c)){pl=pl/100;res.usc=true;}
+    var x={sym:jrSymMap(o.symbol),dir:/SELL/i.test(o.type)?'SELL':'BUY',lot:num(o.volume),entry:num(o.open_price),sl:num(o.sl)||null,tp:num(o.tp)||null,
+      openAt:(num(o.open_time_utc)||0)*1000,close:num(o.close_price),closedAt:(num(o.close_time_utc)||0)*1000,pl:pl,
+      pid:pid,magic:parseInt(o.magic,10)||0,cmt:o.comment||'',dg:dg>0?dg:null,plan:false};
+    if(x.entry==null||x.close==null||!x.openAt||!(x.lot>0)){res.skip++;return;}
+    x.src=x.magic?'EA':'mt5';
+    var tol=Math.pow(10,-jrDg(x))*20;
+    x.why=x.tp&&Math.abs(x.close-x.tp)<=tol?'Kena TP':(x.sl&&Math.abs(x.close-x.sl)<=tol?'Kena SL':
+      (x.magic?(pl>0?'Ditutup EA (untung)':'Ditutup EA (rugi)'):(pl>0?'Tutup manual (untung)':'Tutup manual (rugi)')));
+    if(!x.magic){
+      var m=L.filter(function(y){return !y.pid&&y.src!=='EA'&&y.sym===x.sym&&y.dir===x.dir&&Math.abs((y.lot||0)-x.lot)<1e-6&&Math.abs(y.openAt-x.openAt)<15*60000;})[0];
+      if(m){m.pid=pid;m.entry=x.entry;m.close=x.close;m.pl=x.pl;m.closedAt=x.closedAt;m.openAt=x.openAt;m.dg=x.dg;if(x.sl)m.sl=x.sl;if(x.tp)m.tp=x.tp;m.why=m.why||x.why;res.upd++;return;}
+    }
+    x.id=jrId();L.push(x);res.add++;
+  });
+  jrPut(L);return res;
+}
+function jrDoImport(txt){
+  var m=$('#jr-msg');
+  try{
+    var r=jrImport(txt),cur=Object.keys(r.cur).filter(function(c){return c!=='USD'&&!/^US[CX]$/.test(c);});
+    m.textContent='Impor selesai: '+r.add+' trade baru, '+r.upd+' digabung dengan catatan Anda, '+r.skip+' dilewati (sudah ada atau tidak lengkap).'+
+      (r.usc?' Akun sen terdeteksi: P/L dikonversi ke USD (dibagi 100).':'')+(cur.length?' Mata uang akun '+cur.join(', ')+': P/L disimpan apa adanya, bukan USD.':'');
+    if(r.add||r.upd){addLog('Laras mengimpor '+(r.add+r.upd)+' trade dari riwayat MT5');save();renderAll();JR.imp=false;}
+    renderJurnal();
+  }catch(e){m.textContent=e.message;}
+}
+function runJurnalReview(){
+  if(JR.busy)return;
+  var cfg=getCfg(),m=$('#jr-msg');
+  if(!cfg.key){m.textContent='Isi kunci Gemini dulu di Papan tugas.';return;}
+  var S=jrStats();if(!S.n){m.textContent='Isi hasil minimal satu trade dulu.';return;}
+  JR.busy=true;m.textContent='Laras sedang menganalisis jurnal...';renderJurnal();
+  var t=mkTask('Review jurnal trading ('+S.n+' trade)','laras','tinggi');addLog('Laras mulai mereview jurnal trading');renderAll();
+  var sys='Kamu Laras, analis jurnal trading untuk Aman (CEO). Kamu hanya menganalisis data jurnal, tidak mengeksekusi order, dan bukan penasihat keuangan.\n'+
+    'Gunakan HANYA angka dari data yang diberikan; jangan mengarang. Tulis dalam bahasa Indonesia yang ringkas dan lugas dengan bagian berjudul persis:\n'+
+    '## RINGKASAN (3-4 kalimat: kondisi performa dan satu hal terpenting)\n## YANG SUDAH BAGUS\n## KEBOCORAN TERBESAR (urutkan dari yang paling merugikan dalam dolar; sebut angkanya)\n'+
+    '## ATURAN UNTUK 2 MINGGU KE DEPAN (3-5 aturan konkret dan terukur, misalnya hanya trade di sesi tertentu, maksimal N trade per hari, berhenti setelah 2 kali rugi beruntun, wajib SL)\n'+
+    '## YANG PERLU DICATAT LEBIH BAIK\n'+
+    'Bandingkan trade yang sesuai rencana tim dengan keputusan sendiri, serta per sesi, instrumen, dan arah. Perhatikan trade tanpa SL, rugi yang lebih besar dari 1R, dan pola setelah rugi beruntun. '+
+    'Jika ada trade dari EA (sumber "EA"), nilai performa EA terpisah dari trade manual dan tiket tim. EA hedging membuka posisi berpasangan, jadi win rate per posisi bisa menyesatkan: utamakan P/L bersih, profit factor, hari terburuk, dan drawdown. Jangan menulis ulang kode EA; cukup sebut temuan dan parameter yang perlu diuji ulang di akun demo. '+
+    'Jika trade selesai kurang dari 20, tegaskan di RINGKASAN bahwa kesimpulan belum kuat secara statistik dan fokuskan saran pada disiplin proses. Jangan menjanjikan profit.';
+  askGemini(cfg,sys,'Sekarang: '+wibNow()+'\n\n'+jrStatsText(S)+'\n'+jrTable(S.C)).then(function(out){
+    var R=getR();R.jrRev={text:out,at:Date.now(),n:S.n};putR(R);
+    finTask(t,out,true,'aman');JR.busy=false;m.textContent='Review selesai.';renderJurnal();
+    notify('Review jurnal dari Laras siap','Analisis '+S.n+' trade dan aturan perbaikan ada di Rutinitas.');
+  },function(e){failTask(t,e);JR.busy=false;m.textContent=e.message;renderJurnal();});
+}
+document.addEventListener('click',function(e){
+  var id=e.target.id,m=$('#jr-msg');
+  if(id==='jr-addbtn'){JR.form=!JR.form;renderJurnal();return;}
+  if(id==='jr-impbtn'){JR.imp=!JR.imp;renderJurnal();return;}
+  if(id==='ji-cancel'){JR.imp=false;renderJurnal();return;}
+  if(id==='jr-copyscript'){copyText($('#mq5-src').textContent.trim()+'\n',e.target);return;}
+  if(id==='ji-go'){
+    var fi=$('#ji-file'),tx=$('#ji-text').value;
+    if(fi&&fi.files&&fi.files[0]){var rd=new FileReader();rd.onload=function(){jrDoImport(rd.result);};rd.onerror=function(){m.textContent='File tidak bisa dibaca.';};rd.readAsText(fi.files[0]);}
+    else if(tx.trim())jrDoImport(tx);
+    else m.textContent='Pilih file CSV atau tempel isinya dulu.';
+    return;
+  }
+  if(id==='jf-cancel'){JR.form=false;renderJurnal();return;}
+  if(id==='jr-review'){runJurnalReview();return;}
+  if(id==='jr-csv'){if(!jrList().length){m.textContent='Jurnal masih kosong.';return;}copyText(jrCSV(),e.target);return;}
+  if(id==='jf-save'){
+    var o={sym:$('#jf-sym').value,dir:$('#jf-dir').value,lot:num($('#jf-lot').value),entry:num($('#jf-entry').value),sl:num($('#jf-sl').value),tp:num($('#jf-tp').value),openAt:Date.parse($('#jf-at').value+':00+07:00')||Date.now(),src:'manual',plan:$('#jf-plan').value==='1'};
+    if(!(o.lot>0)||o.entry==null){m.textContent='Isi lot dan harga entry.';return;}
+    if(o.sl!=null&&(o.sl-o.entry)*(o.dir==='BUY'?1:-1)>=0){m.textContent='Stop Loss berada di sisi yang salah untuk arah '+o.dir+'.';return;}
+    jrAdd(o);JR.form=false;m.textContent='Trade tersimpan. Isi hasilnya setelah posisi ditutup.';addLog('Aman mencatat trade manual '+o.dir+' '+o.sym);save();renderAll();renderJurnal();return;
+  }
+  var b=e.target.closest('[data-jr]');if(!b)return;
+  var k=b.getAttribute('data-jr'),jid=b.getAttribute('data-id'),L=jrList(),x=L.filter(function(y){return y.id===jid;})[0];
+  if(k==='cancel'){JR.open=null;renderJurnal();return;}
+  if(!x)return;
+  if(k==='res'){JR.open=jid;renderJurnal();var ci=$('#jc-close');if(ci)ci.focus();}
+  else if(k==='del'){if(!confirm('Hapus trade '+x.dir+' '+x.sym+' dari jurnal?'))return;jrPut(L.filter(function(y){return y.id!==jid;}));if(JR.open===jid)JR.open=null;renderJurnal();}
+  else if(k==='savec'){
+    var c=num($('#jc-close').value),pl=num($('#jc-pl').value);
+    if(c==null){m.textContent='Isi harga tutup.';return;}
+    x.close=c;x.pl=pl;x.why=$('#jc-why').value;x.note=$('#jc-note').value.trim();x.closedAt=x.closedAt||Date.now();
+    jrPut(L);JR.open=null;var P=jrPL(x);m.textContent='Hasil tersimpan'+(P==null?'.':': '+money(P)+'.');renderJurnal();
+  }
+});
+
 /* ---------------- Mulai ---------------- */
 renderAll();
 route();
@@ -2243,6 +2806,15 @@ renderRutin();
 setTimeout(autoRoutines,1500);
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+
+<script>
+/* Service worker: selalu ambil versi terbaru dari GitHub saat online, pakai salinan simpanan saat offline. */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){var u=(r.active||r.waiting||r.installing||{}).scriptURL||'';if(u&&!/\/sw\.js(\?|$)/.test(u))r.unregister();});}).catch(function(){});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}}).catch(function(){});
+  });
+}
+</script>
 </body>
 </html>
