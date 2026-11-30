@@ -534,6 +534,7 @@ void OnStart()
         <div class="grid2"><label>Nama produk (opsional)<input type="text" id="af-nama" maxlength="80" placeholder="dikenali otomatis dari foto"></label><label>Harga (opsional)<input type="text" id="af-harga" maxlength="30" placeholder="Rp35.000"></label></div>
         <label style="display:block;margin-top:8px">Catatan untuk tim (opsional)<textarea id="af-cat" rows="2" maxlength="600" placeholder="Keunggulan, ukuran, atau 'sudah saya pakai 2 minggu' (tulis hanya jika benar)"></textarea></label>
         <div class="grid2"><label>Platform<select id="af-plat"><option>TikTok</option><option>Shopee Video</option><option>Instagram Reels</option><option>YouTube Shorts</option></select></label><label>Gaya<select id="af-gaya"><option value="semangat">Semangat dan cepat</option><option value="santai">Santai seperti teman</option><option value="elegan">Elegan dan tenang</option></select></label></div>
+        <div class="chips" style="margin-top:10px"><label class="chip"><input type="checkbox" id="af-riset" checked> 🔎 Bima riset keunggulan produk dari internet</label></div>
         <div class="row2"><button class="btn primary" id="af-run" type="button">Buat video afiliasi</button><span class="st" id="af-msg" role="status"></span></div>
         <div class="bar" hidden style="margin-top:8px"><i id="af-bar" style="width:0"></i></div>
         <div id="af-out" style="margin-top:12px"></div>
@@ -2499,7 +2500,10 @@ function drawProduk(g,sc,idx,u,dur,opts,plan){
   var pop=tp==='hook'?1+0.06*Math.max(0,1-u/0.5):1;
   g.save();g.translate(W/2,cy+ch/2);g.scale(pop,pop);g.translate(-W/2,-(cy+ch/2));
   g.shadowColor='rgba(0,0,0,0.45)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='#ffffff';rrect(g,cx,cy,cw,ch,34);g.fill();g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;
-  g.save();rrect(g,cx+8,cy+8,cw-16,ch-16,28);g.clip();g.fillStyle='#f4f4f6';g.fillRect(cx,cy,cw,ch);afContain(g,img,cx+8,cy+8,cw-16,ch-16,sc0,dx,0);g.restore();
+  g.save();rrect(g,cx+8,cy+8,cw-16,ch-16,28);g.clip();g.fillStyle='#e9e9ee';g.fillRect(cx,cy,cw,ch);
+  /* sisi kosong diisi foto yang sama versi buram, agar foto tegak dari HP tampil penuh */
+  try{g.filter='blur(18px) brightness(0.9)';}catch(e){}afCover(g,img,cx-30,cy-30,cw+60,ch+60,1.1);try{g.filter='none';}catch(e){}
+  var ir=img.width/img.height,fill=ir<0.8?1.18:1;afContain(g,img,cx+8,cy+8,cw-16,ch-16,sc0*fill,dx,0);g.restore();
   g.restore();
   /* label kecil di pojok */
   g.globalAlpha=a;
@@ -2528,6 +2532,27 @@ function drawProduk(g,sc,idx,u,dur,opts,plan){
   }
   g.globalAlpha=1;g.restore();
 }
+function afResearch(cfg,parts){
+  var url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.model)+':generateContent';
+  var sys='Kamu Bima, peneliti produk Kantor Aman. Kenali produk di foto (merek, model, varian, warna, ukuran bila terlihat) dan gunakan pencarian Google untuk mencari informasi produk ini dari sumber tepercaya: situs resmi merek, toko resmi di marketplace, dan ulasan media. '+
+    'Tulis dalam bahasa Indonesia, ringkas, dengan bagian persis:\nPRODUK: nama lengkap dan varian (tulis "perkiraan" jika ragu)\nKEUNGGULAN: 5-8 poin faktual dari sumber, urutkan dari yang paling menarik bagi pembeli\nSPESIFIKASI PENTING: kapasitas, ukuran, bahan, dan sejenisnya\nKEKURANGAN ATAU KELUHAN UMUM\nPERINGATAN: misalnya banyak produk tiruan, spesifikasi berbeda per varian, atau klaim yang tidak bisa dipastikan\n'+
+    'Jangan mengarang; jika tidak ditemukan tulis "tidak ditemukan". Jangan menyalin kalimat panjang dari sumber. Jangan menulis rating atau jumlah terjual.';
+  var body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:parts}],tools:[{google_search:{}}],generationConfig:{temperature:0.3}});
+  function attempt(i){
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:body}).then(function(r){
+      if(r.ok)return r.json().then(function(d){
+        var c=d&&d.candidates&&d.candidates[0],p=c&&c.content&&c.content.parts,tx=p&&p.map(function(x){return x.text||'';}).join('').trim();
+        if(!tx)throw new Error('hasil riset kosong');
+        var gm=(c&&c.groundingMetadata)||{},src=[],seen={};
+        (gm.groundingChunks||[]).forEach(function(ch){var w=ch&&ch.web;if(w&&w.uri&&!seen[w.uri]){seen[w.uri]=1;src.push({uri:String(w.uri),title:String(w.title||w.uri)});}});
+        return {text:tx.replace(/\*\*/g,''),sources:src.slice(0,8)};
+      });
+      if((r.status===429||r.status===500||r.status===503)&&i<1)return new Promise(function(ok){setTimeout(ok,5000);}).then(function(){return attempt(i+1);});
+      throw new Error(errText(r.status)+' (HTTP '+r.status+')');
+    },function(){throw new Error('Tidak bisa terhubung ke Gemini.');});
+  }
+  return attempt(0);
+}
 function afRun(){
   if(AF.busy||VD.busy)return;
   var cfg=getCfg();if(!cfg.key){afMsg('Isi kunci Gemini dulu di Papan tugas.',0);return;}
@@ -2536,21 +2561,27 @@ function afRun(){
   var opts={channel:($('#vd-chan').value.trim()||'Kantor Aman').slice(0,28),voice:$('#vd-voice').value,ttsModel:($('#vd-tts').value.trim()||'gemini-2.5-flash-preview-tts'),music:$('#vd-music').checked,foot:($('#vd-foot').value.trim()||'Mengandung link afiliasi').slice(0,48),sub:true,lang:'id'};
   AF.busy=true;$('#af-run').disabled=true;$('#af-out').innerHTML='';
   var tV=mkTask('Video afiliasi'+(nama?': '+nama:' dari foto'),'sekar','sedang');addLog('Sekar mulai mengenali produk dari '+AF.photos.length+' foto');renderAll();
-  afMsg('Sekar mengenali produk dan menulis naskah...',0);
   var gy={semangat:'semangat, cepat, dan energik',santai:'santai seperti teman yang merekomendasikan',elegan:'elegan, tenang, dan meyakinkan'}[gaya]||'semangat';
   var sys='Kamu tim konten video afiliasi Kantor Aman: Sekar (penulis naskah jualan), Dimas (pemeriksa klaim dan kepatuhan), dan sutradara video vertikal 9:16. '+
     'Lihat foto produk, kenali produknya, lalu buat video afiliasi 20-35 detik berbahasa Indonesia untuk '+plat+' dengan gaya '+gy+'. Keluarkan HANYA JSON: '+
     '{"produk":"nama produk singkat","judul":"judul video","adegan":[{"tipe":"hook|masalah|fitur|detail|harga|cta","foto":indeks foto mulai 0,"gerak":"zoom-in|zoom-out|geser-kiri|geser-kanan","narasi":"kalimat yang diucapkan, maks 22 kata","teks":"teks besar di layar, maks 6 kata","poin":["maks 3 poin sangat pendek, hanya untuk tipe fitur"]}],'+
     '"caption":"caption siap tempel untuk '+plat+' dengan penanda afiliasi","hashtag":["5-8 hashtag"],"cta":"ajakan singkat untuk tombol, maks 4 kata","catatan":"peringatan kepatuhan atau hal yang perlu dicek CEO; kosong jika tidak ada"}. '+
     'Aturan: 5 sampai 7 adegan; adegan pertama hook yang menghentikan scroll, terakhir cta; pakai semua foto dan pilih foto yang paling cocok untuk setiap adegan; '+
-    'sebut hanya fitur yang terlihat di foto atau ditulis CEO, jangan mengarang spesifikasi, ukuran, atau bahan; jangan membuat testimoni, rating, jumlah terjual, atau diskon palsu; '+
+    'sebut hanya keunggulan dan fitur yang terlihat di foto, ditulis CEO, atau tercantum di RISET INTERNET DARI BIMA (jika ada); utamakan keunggulan paling menarik bagi pembeli dari riset dan catatan CEO; jangan mengarang spesifikasi, ukuran, atau bahan; jika riset memberi peringatan (produk tiruan, beda varian), tulis di catatan; jangan membuat testimoni, rating, jumlah terjual, atau diskon palsu; '+
     'jangan menulis seolah CEO sudah memakai produk kecuali disebut di catatan CEO; tanpa klaim kesehatan atau hasil pasti; '+
     (harga?'harga dari CEO: '+harga+'; ':'harga tidak diberikan: jangan menyebut angka harga, ganti dengan ajakan cek harga di keranjang; ')+
     'CTA sesuai platform ('+(plat==='TikTok'?'keranjang kuning':(plat==='Shopee Video'?'klik produk di video':'link di bio atau tombol produk'))+'); caption WAJIB memuat penanda afiliasi seperti "link afiliasi" atau #affiliate. '+
     'Jika foto bukan produk atau tidak jelas, jelaskan di "catatan" dan tetap buat video sebaik mungkin.';
   var parts=[{text:'INFO DARI CEO\nNama produk: '+(nama||'(kenali dari foto)')+'\nHarga: '+(harga||'(tidak diberikan)')+'\nCatatan: '+(cat||'-')+'\nJumlah foto: '+AF.photos.length+' (indeks 0 sampai '+(AF.photos.length-1)+')'}];
   AF.photos.forEach(function(p){parts.push({inline_data:{mime_type:'image/jpeg',data:p.b64}});});
-  afAsk(cfg,sys,parts).then(function(j){
+  var riset=!!($('#af-riset')&&$('#af-riset').checked),R0={text:'',sources:[]};
+  afMsg(riset?'Bima mengenali produk dan mencari keunggulannya di internet...':'Sekar mengenali produk dan menulis naskah...',0);
+  (riset?afResearch(cfg,parts).then(function(r){R0=r;addLog('Bima selesai riset produk ('+r.sources.length+' sumber)');},function(e){R0.err=e.message;}):Promise.resolve()).then(function(){
+    if(riset)afMsg('Sekar menulis naskah'+(R0.text?' dari hasil riset Bima':'')+'...',0);
+    var p2=parts.slice();
+    if(R0.text)p2[0]={text:parts[0].text+'\n\nRISET INTERNET DARI BIMA:\n'+R0.text.slice(0,4000)};
+    return afAsk(cfg,sys,p2);
+  }).then(function(j){
     var n=AF.photos.length;
     var sc=(j.adegan||j.scenes||[]).slice(0,8).map(function(s,i){var f=parseInt(s.foto,10);return {tipe:String(s.tipe||'fitur').toLowerCase(),foto:isFinite(f)?Math.max(0,Math.min(n-1,f)):i%n,gerak:s.gerak,narasi:String(s.narasi||''),teks:String(s.teks||''),poin:Array.isArray(s.poin)?s.poin.map(String).slice(0,3):[],tokoh:'none'};});
     if(sc.length<2)throw new Error('Tim tidak menghasilkan adegan. Coba lagi atau tambah foto yang lebih jelas.');
@@ -2571,10 +2602,11 @@ function afRun(){
         '<div class="btns" style="margin-top:8px"><a class="btn primary" href="'+AF.url+'" download="'+esc(AF.res.file)+'">Unduh video</a><button class="btn" id="af-share" type="button">Bagikan ke aplikasi</button><button class="btn" id="af-copy" type="button">Salin caption</button></div>'+
         '<div class="af-cap">'+esc(cap)+'</div>'+
         (j.catatan?'<p class="note">⚠️ Catatan Dimas: '+esc(j.catatan)+'</p>':'')+
+        (R0.text?'<details style="margin-top:8px"><summary>🔎 Hasil riset Bima ('+R0.sources.length+' sumber)</summary><div class="af-cap">'+esc(R0.text)+'</div>'+(R0.sources.length?'<p class="note">Sumber: '+R0.sources.map(function(x){return /^https:\/\//.test(x.uri)?'<a href="'+esc(x.uri)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>':esc(x.title);}).join(' · ')+'</p>':'')+'</details>':(R0.err?'<p class="note">Riset internet gagal ('+esc(R0.err)+'), jadi naskah dibuat dari foto dan catatan Anda saja.</p>':''))+
         (r.failed?'<p class="note">'+r.failed+' adegan tanpa suara karena kuota suara Gemini habis. Coba lagi nanti atau tambahkan suara di CapCut.</p>':'')+
         '<p class="note">Sebelum posting: tautkan produk, cek harga dan stok, dan aktifkan label konten afiliasi atau berbayar jika platform menyediakannya.</p>';
       afMsg('Video selesai ('+(r.blob.size/1048576).toFixed(1)+' MB, '+ext+').',0);
-      finTask(tV,'Video afiliasi '+(j.produk||nama||'')+' selesai. File: '+AF.res.file+' (ada di HP saat dibuat).\n\nCaption:\n'+cap+'\n\nAdegan:\n'+sc.map(function(s,i){return (i+1)+'. ['+s.tipe+'] '+s.narasi;}).join('\n')+(j.catatan?'\n\nCatatan Dimas: '+j.catatan:''),true,'aman');
+      finTask(tV,'Video afiliasi '+(j.produk||nama||'')+' selesai. File: '+AF.res.file+' (ada di HP saat dibuat).\n\nCaption:\n'+cap+'\n\nAdegan:\n'+sc.map(function(s,i){return (i+1)+'. ['+s.tipe+'] '+s.narasi;}).join('\n')+(j.catatan?'\n\nCatatan Dimas: '+j.catatan:'')+(R0.text?'\n\nRiset Bima:\n'+R0.text+(R0.sources.length?'\n\nSumber: '+R0.sources.map(function(x){return x.title;}).join(', '):''):''),true,'aman');
       AF.busy=false;$('#af-run').disabled=false;
     });
   }).catch(function(e){failTask(tV,e);afMsg(e.message,0);AF.busy=false;$('#af-run').disabled=false;});

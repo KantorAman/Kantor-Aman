@@ -1,6 +1,6 @@
 /* Kantor Aman service worker
    Ganti VERSI setiap kali index.html diperbarui agar salinan lama dibuang. */
-var VERSI = 'kantor-aman-2026-11-30';
+var VERSI = 'kantor-aman-2026-11-30c';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
