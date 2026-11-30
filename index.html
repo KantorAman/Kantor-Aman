@@ -181,6 +181,13 @@ input[type=password]{font:inherit;color:var(--fg);background:var(--surface);bord
 .jgrp li span:last-child{color:var(--muted);text-align:right}
 .jgrp li span.pos{color:var(--st-work)}.jgrp li span.neg{color:var(--warn)}
 #v-rutinitas input[type=text]{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%;box-sizing:border-box}
+.af-drop{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--accent,#0d7a69);border-radius:14px;padding:18px 12px;font-weight:600;cursor:pointer;text-align:center;margin:10px 0}
+.af-drop input{display:none}
+.af-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.af-thumbs figure{position:relative;margin:0;width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--surface2)}
+.af-thumbs img{width:100%;height:100%;object-fit:cover}
+.af-thumbs button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:12px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}
+.af-cap{white-space:pre-wrap;background:var(--surface2);border-radius:10px;padding:10px;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
 </style>
 
 <div class="wrap">
@@ -518,6 +525,19 @@ void OnStart()
         <div class="bar" hidden style="margin-top:8px"><i id="vd-bar" style="width:0"></i></div>
         <div id="vd-out" style="margin-top:12px"></div>
         <p class="note">Video direkam langsung di layar saat dibuat, jadi lamanya sama dengan durasi video (sekitar 45-60 detik) dan jangan pindah aplikasi. Hasilnya MP4 atau WebM. Kuota suara Gemini gratis terbatas; kalau habis, video tetap jadi tanpa suara untuk adegan itu.</p>
+      </div>
+      <div class="card" id="af-card" style="margin-top:16px">
+        <h3>Video Afiliasi dari Foto (9:16)</h3>
+        <p class="sub">Cukup pilih foto produk. Sekar mengenali produk dan menulis naskah jualan, Dimas memeriksa klaim, lalu Nadia merekam video dengan efek gerak, suara AI, subtitle, tombol ajakan, dan musik. Hasilnya siap diunggah ke TikTok, Shopee Video, atau Reels, lengkap dengan caption.</p>
+        <label class="af-drop" for="af-foto">📷 Pilih atau ambil foto produk (1-6 foto)<input type="file" id="af-foto" accept="image/*" multiple></label>
+        <div id="af-thumbs" class="af-thumbs"></div>
+        <div class="grid2"><label>Nama produk (opsional)<input type="text" id="af-nama" maxlength="80" placeholder="dikenali otomatis dari foto"></label><label>Harga (opsional)<input type="text" id="af-harga" maxlength="30" placeholder="Rp35.000"></label></div>
+        <label style="display:block;margin-top:8px">Catatan untuk tim (opsional)<textarea id="af-cat" rows="2" maxlength="600" placeholder="Keunggulan, ukuran, atau 'sudah saya pakai 2 minggu' (tulis hanya jika benar)"></textarea></label>
+        <div class="grid2"><label>Platform<select id="af-plat"><option>TikTok</option><option>Shopee Video</option><option>Instagram Reels</option><option>YouTube Shorts</option></select></label><label>Gaya<select id="af-gaya"><option value="semangat">Semangat dan cepat</option><option value="santai">Santai seperti teman</option><option value="elegan">Elegan dan tenang</option></select></label></div>
+        <div class="row2"><button class="btn primary" id="af-run" type="button">Buat video afiliasi</button><span class="st" id="af-msg" role="status"></span></div>
+        <div class="bar" hidden style="margin-top:8px"><i id="af-bar" style="width:0"></i></div>
+        <div id="af-out" style="margin-top:12px"></div>
+        <p class="note">Suara, nama di atas video, dan musik mengikuti pengaturan Studio Video di atas. Foto hanya dipakai di HP ini dan dikirim ke Gemini untuk dikenali, tidak disimpan. Proses perekaman sekitar 30-40 detik; jangan pindah aplikasi. Video tetap Anda unggah sendiri.</p>
       </div>
       <p class="note">Aplikasi tidak bisa berjalan sendiri di latar belakang. Rutinitas otomatis berjalan saat Anda membuka aplikasi. Untuk jadwal yang benar-benar berjalan sendiri, bisa dipasang di Termux.</p>
     </section>
@@ -2290,7 +2310,8 @@ function drawScene(g,sc,idx,u,dur,opts,plan){
   g.fillStyle='rgba(0,0,0,0.32)';rrect(g,W/2-130,44,260,52,26);g.fill();g.fillStyle='#fff';g.font='600 26px '+VFONT;g.fillText(opts.channel,W/2,71);
   var a=Math.min(1,u/0.45),sy=(1-a)*40;g.globalAlpha=a;
   var tk=sc.tokoh==='lena'?'lena':(sc.tokoh==='kiko'?'kiko':null);
-  if(tp==='karakter'||(tk&&tp!=='papan'&&tp!=='quote'&&tp!=='angka'&&tp!=='chart'&&tp!=='poin')){
+  if(plan.photos&&plan.photos.length){drawProduk(g,sc,idx,u,dur,opts,plan);}
+  else if(tp==='karakter'||(tk&&tp!=='papan'&&tp!=='quote'&&tp!=='angka'&&tp!=='chart'&&tp!=='poin')){
     g.globalAlpha=1;var by=170;g.font='700 46px '+VFONT;var ln=wrapLines(g,sc.teks||'',500).slice(0,4),bh=ln.length*58+50;
     g.fillStyle='#ffffff';rrect(g,70,by,580,bh,36);g.fill();g.beginPath();g.moveTo(330,by+bh-2);g.lineTo(380,by+bh-2);g.lineTo(350,by+bh+50);g.closePath();g.fill();
     g.fillStyle='#22304a';ln.forEach(function(l,i){g.fillText(l,360,by+25+29+i*58);});
@@ -2425,6 +2446,157 @@ document.addEventListener('click',function(e){
     try{var f=new File([VD.blob],VD.file,{type:VD.blob.type});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:VD.name}).catch(function(){});else vdMsg('Berbagi file tidak didukung. Pakai tombol Unduh video.',0);}catch(er){vdMsg('Berbagi file tidak didukung. Pakai tombol Unduh video.',0);}
   }
 });
+
+/* ---------------- Video afiliasi dari foto ---------------- */
+var AF={photos:[],busy:false,url:null,res:null};
+function afMsg(t,p){var m=$('#af-msg');if(m)m.textContent=t;var b=$('#af-bar');if(b){b.style.width=(p>0?Math.round(p*100):0)+'%';b.parentNode.hidden=!(p>0);}}
+function afLoad(file){
+  return new Promise(function(ok,no){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,1080/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      var s2=Math.min(1,768/Math.max(c.width,c.height)),c2=document.createElement('canvas');c2.width=Math.max(1,Math.round(c.width*s2));c2.height=Math.max(1,Math.round(c.height*s2));c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);
+      try{URL.revokeObjectURL(url);}catch(e){}
+      ok({img:c,b64:c2.toDataURL('image/jpeg',0.82).split(',')[1],thumb:c2.toDataURL('image/jpeg',0.6)});
+    };
+    im.onerror=function(){try{URL.revokeObjectURL(url);}catch(e){}no(new Error('Foto '+(file.name||'')+' tidak bisa dibaca. Pakai JPG atau PNG.'));};
+    im.src=url;
+  });
+}
+function afThumbs(){var t=$('#af-thumbs');if(!t)return;t.innerHTML=AF.photos.map(function(p,i){return '<figure><img src="'+p.thumb+'" alt="Foto produk '+(i+1)+'"><button type="button" data-afdel="'+i+'" aria-label="Hapus foto '+(i+1)+'">×</button></figure>';}).join('');}
+function afAsk(cfg,system,parts){
+  var url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(cfg.model)+':generateContent';
+  var body=JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:parts}],generationConfig:{responseMimeType:'application/json',temperature:0.8}});
+  function attempt(i,model){
+    return fetch(url.replace(encodeURIComponent(cfg.model),encodeURIComponent(model)),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:body}).then(function(r){
+      if(r.ok)return r.json().then(function(d){
+        var p=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts,tx=p&&p.map(function(x){return x.text||'';}).join('').trim();
+        if(!tx)throw new Error('Gemini tidak memberi jawaban.');
+        tx=tx.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+        var m=tx.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:tx);
+      });
+      if((r.status===429||r.status===500||r.status===503)&&i<2)return new Promise(function(ok){setTimeout(ok,5000*(i+1));}).then(function(){return attempt(i+1,model);});
+      if(r.status===429&&model.indexOf('lite')<0)return attempt(0,'gemini-flash-lite-latest');
+      throw new Error(errText(r.status)+' (HTTP '+r.status+')');
+    },function(){throw new Error('Tidak bisa terhubung ke Gemini.');});
+  }
+  return attempt(0,cfg.model);
+}
+function afCover(g,img,x,y,w,h,s,dx,dy){var ir=img.width/img.height,r=w/h,sw,sh;if(ir>r){sh=h;sw=h*ir;}else{sw=w;sh=w/ir;}sw*=s||1;sh*=s||1;g.drawImage(img,x+(w-sw)/2+(dx||0),y+(h-sh)/2+(dy||0),sw,sh);}
+function afContain(g,img,x,y,w,h,s,dx,dy){var ir=img.width/img.height,r=w/h,sw,sh;if(ir>r){sw=w;sh=w/ir;}else{sh=h;sw=h*ir;}sw*=s||1;sh*=s||1;g.drawImage(img,x+(w-sw)/2+(dx||0),y+(h-sh)/2+(dy||0),sw,sh);}
+function drawProduk(g,sc,idx,u,dur,opts,plan){
+  var W=720,H=1280,ph=plan.photos,img=ph[Math.max(0,Math.min(ph.length-1,parseInt(sc.foto,10)||0))].img,tp=sc.tipe||'fitur',k=Math.min(1,u/Math.max(1,dur)),a=Math.min(1,u/0.4);
+  g.save();
+  /* latar: foto diperbesar dan diburamkan */
+  g.fillStyle='#111';g.fillRect(0,0,W,H);
+  try{g.filter='blur(26px) brightness(0.5) saturate(1.2)';}catch(e){}
+  afCover(g,img,-60,-60,W+120,H+120,1.05+0.05*k);
+  try{g.filter='none';}catch(e){}
+  g.fillStyle='rgba(0,0,0,0.28)';g.fillRect(0,0,W,H);
+  /* kartu produk dengan efek gerak (Ken Burns) */
+  var cx=40,cy=262,cw=640,ch=tp==='cta'?590:670,gm=sc.gerak||['zoom-in','geser-kiri','zoom-out','geser-kanan'][idx%4];
+  var sc0=gm==='zoom-out'?1.14-0.14*k:(gm==='zoom-in'?1+0.14*k:1.08),dx=gm==='geser-kiri'?50-100*k:(gm==='geser-kanan'?-50+100*k:0);
+  var pop=tp==='hook'?1+0.06*Math.max(0,1-u/0.5):1;
+  g.save();g.translate(W/2,cy+ch/2);g.scale(pop,pop);g.translate(-W/2,-(cy+ch/2));
+  g.shadowColor='rgba(0,0,0,0.45)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='#ffffff';rrect(g,cx,cy,cw,ch,34);g.fill();g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;
+  g.save();rrect(g,cx+8,cy+8,cw-16,ch-16,28);g.clip();g.fillStyle='#f4f4f6';g.fillRect(cx,cy,cw,ch);afContain(g,img,cx+8,cy+8,cw-16,ch-16,sc0,dx,0);g.restore();
+  g.restore();
+  /* label kecil di pojok */
+  g.globalAlpha=a;
+  var lab={hook:'🔥 WAJIB LIHAT',masalah:'😩 MASALAH',fitur:'✨ KEUNGGULAN',detail:'🔍 DETAIL',harga:'💸 HARGA',cta:'🛒 BELI DI SINI'}[tp]||'';
+  if(lab){g.font='700 26px '+VFONT;var lw=g.measureText(lab).width+36;g.fillStyle='#ff4d5e';rrect(g,cx+18,cy-22,lw,48,24);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,cx+18+lw/2,cy+2);}
+  /* nama di atas video */
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='rgba(0,0,0,0.35)';rrect(g,W/2-130,36,260,50,25);g.fill();g.fillStyle='#fff';g.font='600 25px '+VFONT;g.fillText(opts.channel,W/2,61);
+  /* teks besar */
+  var sy=(1-a)*30;g.font='800 60px '+VFONT;var tl=wrapLines(g,(sc.teks||'').toUpperCase(),640).slice(0,2);
+  tl.forEach(function(l,i){T(g,l,W/2,122+(tl.length===1?32:0)+i*66+sy,i===0?'#ffffff':'#ffe066');});
+  var by=cy+ch+30;
+  if(tp==='fitur'&&sc.poin&&sc.poin.length){
+    var ps=sc.poin.slice(0,3),step=Math.max(0.6,(dur-1.2)/ps.length);
+    ps.forEach(function(p,i){var t0=0.5+i*step;if(u<t0)return;var aa=Math.min(1,(u-t0)/0.3);g.globalAlpha=aa;g.font='700 32px '+VFONT;var txt='✓ '+p,w=Math.min(640,g.measureText(txt).width+44),yy=cy+ch-70-(ps.length-1-i)*70;g.fillStyle='rgba(255,255,255,0.95)';rrect(g,W/2-w/2,yy-28,w,56,28);g.fill();g.fillStyle='#14324a';g.fillText(txt,W/2,yy+1);});
+    g.globalAlpha=1;
+  }else if(tp==='harga'){
+    var pr=plan.harga||'Cek harga di keranjang',sw2=1+0.05*Math.sin(u*5);
+    g.save();g.translate(W-170,cy+70);g.rotate(-0.12);g.scale(sw2,sw2);g.font='800 '+(plan.harga?44:30)+'px '+VFONT;var pw=Math.max(220,g.measureText(pr).width+50);
+    g.fillStyle='#ffd23f';rrect(g,-pw/2,-50,pw,100,22);g.fill();g.fillStyle='#1b1b1b';g.fillText(pr,0,2);g.restore();
+  }else if(tp==='cta'){
+    var pulse=1+0.06*Math.sin(u*6),txt2=plan.cta||'Cek keranjang kuning';
+    g.save();g.translate(W/2,by+60);g.scale(pulse,pulse);g.font='800 40px '+VFONT;var bw=Math.min(660,g.measureText('🛒 '+txt2).width+70);
+    g.fillStyle='#ff7a00';rrect(g,-bw/2,-46,bw,92,46);g.fill();g.fillStyle='#fff';g.fillText('🛒 '+txt2,0,2);g.restore();
+    var hx=W/2+Math.min(300,bw/2)-20+Math.sin(u*6)*8,hy=by+110;g.font='60px '+VFONT;g.fillText('👆',hx,hy);
+  }
+  g.globalAlpha=1;g.restore();
+}
+function afRun(){
+  if(AF.busy||VD.busy)return;
+  var cfg=getCfg();if(!cfg.key){afMsg('Isi kunci Gemini dulu di Papan tugas.',0);return;}
+  if(!AF.photos.length){afMsg('Pilih minimal satu foto produk dulu.',0);return;}
+  var nama=$('#af-nama').value.trim(),harga=$('#af-harga').value.trim(),cat=$('#af-cat').value.trim(),plat=$('#af-plat').value,gaya=$('#af-gaya').value;
+  var opts={channel:($('#vd-chan').value.trim()||'Kantor Aman').slice(0,28),voice:$('#vd-voice').value,ttsModel:($('#vd-tts').value.trim()||'gemini-2.5-flash-preview-tts'),music:$('#vd-music').checked,foot:($('#vd-foot').value.trim()||'Mengandung link afiliasi').slice(0,48),sub:true,lang:'id'};
+  AF.busy=true;$('#af-run').disabled=true;$('#af-out').innerHTML='';
+  var tV=mkTask('Video afiliasi'+(nama?': '+nama:' dari foto'),'sekar','sedang');addLog('Sekar mulai mengenali produk dari '+AF.photos.length+' foto');renderAll();
+  afMsg('Sekar mengenali produk dan menulis naskah...',0);
+  var gy={semangat:'semangat, cepat, dan energik',santai:'santai seperti teman yang merekomendasikan',elegan:'elegan, tenang, dan meyakinkan'}[gaya]||'semangat';
+  var sys='Kamu tim konten video afiliasi Kantor Aman: Sekar (penulis naskah jualan), Dimas (pemeriksa klaim dan kepatuhan), dan sutradara video vertikal 9:16. '+
+    'Lihat foto produk, kenali produknya, lalu buat video afiliasi 20-35 detik berbahasa Indonesia untuk '+plat+' dengan gaya '+gy+'. Keluarkan HANYA JSON: '+
+    '{"produk":"nama produk singkat","judul":"judul video","adegan":[{"tipe":"hook|masalah|fitur|detail|harga|cta","foto":indeks foto mulai 0,"gerak":"zoom-in|zoom-out|geser-kiri|geser-kanan","narasi":"kalimat yang diucapkan, maks 22 kata","teks":"teks besar di layar, maks 6 kata","poin":["maks 3 poin sangat pendek, hanya untuk tipe fitur"]}],'+
+    '"caption":"caption siap tempel untuk '+plat+' dengan penanda afiliasi","hashtag":["5-8 hashtag"],"cta":"ajakan singkat untuk tombol, maks 4 kata","catatan":"peringatan kepatuhan atau hal yang perlu dicek CEO; kosong jika tidak ada"}. '+
+    'Aturan: 5 sampai 7 adegan; adegan pertama hook yang menghentikan scroll, terakhir cta; pakai semua foto dan pilih foto yang paling cocok untuk setiap adegan; '+
+    'sebut hanya fitur yang terlihat di foto atau ditulis CEO, jangan mengarang spesifikasi, ukuran, atau bahan; jangan membuat testimoni, rating, jumlah terjual, atau diskon palsu; '+
+    'jangan menulis seolah CEO sudah memakai produk kecuali disebut di catatan CEO; tanpa klaim kesehatan atau hasil pasti; '+
+    (harga?'harga dari CEO: '+harga+'; ':'harga tidak diberikan: jangan menyebut angka harga, ganti dengan ajakan cek harga di keranjang; ')+
+    'CTA sesuai platform ('+(plat==='TikTok'?'keranjang kuning':(plat==='Shopee Video'?'klik produk di video':'link di bio atau tombol produk'))+'); caption WAJIB memuat penanda afiliasi seperti "link afiliasi" atau #affiliate. '+
+    'Jika foto bukan produk atau tidak jelas, jelaskan di "catatan" dan tetap buat video sebaik mungkin.';
+  var parts=[{text:'INFO DARI CEO\nNama produk: '+(nama||'(kenali dari foto)')+'\nHarga: '+(harga||'(tidak diberikan)')+'\nCatatan: '+(cat||'-')+'\nJumlah foto: '+AF.photos.length+' (indeks 0 sampai '+(AF.photos.length-1)+')'}];
+  AF.photos.forEach(function(p){parts.push({inline_data:{mime_type:'image/jpeg',data:p.b64}});});
+  afAsk(cfg,sys,parts).then(function(j){
+    var n=AF.photos.length;
+    var sc=(j.adegan||j.scenes||[]).slice(0,8).map(function(s,i){var f=parseInt(s.foto,10);return {tipe:String(s.tipe||'fitur').toLowerCase(),foto:isFinite(f)?Math.max(0,Math.min(n-1,f)):i%n,gerak:s.gerak,narasi:String(s.narasi||''),teks:String(s.teks||''),poin:Array.isArray(s.poin)?s.poin.map(String).slice(0,3):[],tokoh:'none'};});
+    if(sc.length<2)throw new Error('Tim tidak menghasilkan adegan. Coba lagi atau tambah foto yang lebih jelas.');
+    if(!harga)sc.forEach(function(s){if(s.tipe==='harga'){s.narasi=s.narasi.replace(/rp\s?[\d.,]+(\s?(ribu|rb|k))?/ig,'harga terbaik');}});
+    afMsg('Nadia menyiapkan suara dan merekam video...',0);
+    var plan={scenes:sc,photos:AF.photos,harga:harga,cta:String(j.cta||'').slice(0,28)||(plat==='TikTok'?'Cek keranjang kuning':'Cek link produk'),chart:null};
+    return makeVideo(plan,opts,afMsg).then(function(r){
+      if(AF.url)try{URL.revokeObjectURL(AF.url);}catch(e){}
+      AF.url=URL.createObjectURL(r.blob);var ext=r.blob.type.indexOf('mp4')>=0?'mp4':'webm';
+      var nm=('afiliasi-'+(j.produk||nama||'produk')).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'afiliasi';
+      AF.res={blob:r.blob,file:nm+'.'+ext,name:nm};
+      var tags=(j.hashtag||[]).map(function(h){h=String(h).replace(/\s+/g,'');return h.charAt(0)==='#'?h:'#'+h;}).join(' ');
+      var cap=String(j.caption||'')+(tags?'\n\n'+tags:'');
+      if(!/afiliasi|affiliate/i.test(cap))cap+='\n\n(link afiliasi) #affiliate';
+      AF.cap=cap;
+      $('#af-out').innerHTML='<p><b>'+esc(j.produk||nama||'Produk')+'</b>'+(j.judul?' · '+esc(j.judul):'')+'</p>'+
+        '<video controls playsinline src="'+AF.url+'" style="width:100%;max-width:300px;border-radius:12px;background:#000"></video>'+
+        '<div class="btns" style="margin-top:8px"><a class="btn primary" href="'+AF.url+'" download="'+esc(AF.res.file)+'">Unduh video</a><button class="btn" id="af-share" type="button">Bagikan ke aplikasi</button><button class="btn" id="af-copy" type="button">Salin caption</button></div>'+
+        '<div class="af-cap">'+esc(cap)+'</div>'+
+        (j.catatan?'<p class="note">⚠️ Catatan Dimas: '+esc(j.catatan)+'</p>':'')+
+        (r.failed?'<p class="note">'+r.failed+' adegan tanpa suara karena kuota suara Gemini habis. Coba lagi nanti atau tambahkan suara di CapCut.</p>':'')+
+        '<p class="note">Sebelum posting: tautkan produk, cek harga dan stok, dan aktifkan label konten afiliasi atau berbayar jika platform menyediakannya.</p>';
+      afMsg('Video selesai ('+(r.blob.size/1048576).toFixed(1)+' MB, '+ext+').',0);
+      finTask(tV,'Video afiliasi '+(j.produk||nama||'')+' selesai. File: '+AF.res.file+' (ada di HP saat dibuat).\n\nCaption:\n'+cap+'\n\nAdegan:\n'+sc.map(function(s,i){return (i+1)+'. ['+s.tipe+'] '+s.narasi;}).join('\n')+(j.catatan?'\n\nCatatan Dimas: '+j.catatan:''),true,'aman');
+      AF.busy=false;$('#af-run').disabled=false;
+    });
+  }).catch(function(e){failTask(tV,e);afMsg(e.message,0);AF.busy=false;$('#af-run').disabled=false;});
+}
+document.addEventListener('change',function(e){
+  if(!e.target||e.target.id!=='af-foto')return;
+  var fs=Array.prototype.slice.call(e.target.files||[]).slice(0,Math.max(0,6-AF.photos.length));
+  if(!fs.length){if(AF.photos.length>=6)afMsg('Maksimal 6 foto.',0);return;}
+  afMsg('Membaca foto...',0);
+  Promise.all(fs.map(afLoad)).then(function(arr){AF.photos=AF.photos.concat(arr).slice(0,6);afThumbs();afMsg(AF.photos.length+' foto siap.',0);},function(er){afMsg(er.message,0);});
+  e.target.value='';
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.id==='af-run')afRun();
+  else if(b.hasAttribute('data-afdel')){AF.photos.splice(+b.getAttribute('data-afdel'),1);afThumbs();afMsg(AF.photos.length?AF.photos.length+' foto siap.':'',0);}
+  else if(b.id==='af-copy')copyText(AF.cap||'',b);
+  else if(b.id==='af-share'&&AF.res){
+    try{var f=new File([AF.res.blob],AF.res.file,{type:AF.res.blob.type});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:AF.res.name,text:AF.cap||''}).catch(function(){});else afMsg('Berbagi file tidak didukung. Pakai tombol Unduh video.',0);}catch(er){afMsg('Berbagi file tidak didukung. Pakai tombol Unduh video.',0);}
+  }
+});
+if(window.__VTEST)window.__VTEST.drawProduk=drawProduk;
 
 function copyText(txt,btn){
   var lab=btn?btn.textContent:'';var done=function(m){if(btn){btn.textContent=m;setTimeout(function(){btn.textContent=lab;},2000);}};
